@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三行结构化 Caption 协议设计与外包盲评四阶控偏 SOP · AI 产品方法论沉淀</title>
+<style>
+  :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --sub:#475569; --line:#e2e8f0; --brand:#2563eb; --brand-soft:#eff6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+  .topbar { position:sticky; top:0; z-index:20; background:#0f172a; color:#e2e8f0; padding:10px 22px; display:flex; justify-content:space-between; align-items:center; font-size:13px; }
+  .topbar a { color:#60a5fa; text-decoration:none; font-weight:600; }
+  .topbar .badge { background:rgba(96,165,250,0.15); color:#93c5fd; border:1px solid rgba(96,165,250,0.3); border-radius:999px; padding:2px 10px; font-size:12px; }
+  .container { max-width:860px; margin:32px auto 80px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:42px 48px; box-shadow:0 4px 20px rgba(15,23,42,0.04); }
+  @media (max-width:720px) { .container { margin:12px; padding:24px 20px; } }
+  h1 { font-size:26px; margin:0 0 10px; line-height:1.35; color:#0f172a; }
+  .meta { color:var(--sub); font-size:13px; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:24px; display:flex; gap:16px; flex-wrap:wrap; }
+  h2 { font-size:19px; margin:32px 0 12px; padding-bottom:8px; border-bottom:2px solid #e2e8f0; color:#0f172a; }
+  h3 { font-size:16px; margin:22px 0 8px; color:#1e293b; }
+  p, li { color:#1e293b; }
+  ul, ol { padding-left:1.5em; margin:8px 0; }
+  li { margin:5px 0; }
+  table { border-collapse:collapse; width:100%; margin:16px 0; font-size:13.5px; }
+  th, td { border:1px solid #cbd5e1; padding:8px 11px; text-align:left; vertical-align:top; }
+  th { background:#f1f5f9; font-weight:600; color:#0f172a; }
+  tr:nth-child(even) td { background:#f8fafc; }
+  code { background:#f1f5f9; color:#0f172a; padding:2px 6px; border-radius:5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; }
+  pre { background:#0f172a; color:#e2e8f0; padding:16px 18px; border-radius:10px; overflow-x:auto; font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  pre code { background:transparent; color:inherit; padding:0; }
+  .ref-tag { display:inline-block; background:var(--brand-soft); color:var(--brand); border:1px solid #bfdbfe; border-radius:5px; padding:0 6px; font-size:12.5px; font-weight:500; margin:0 2px; }
+  .callout { background:#f8fafc; border-left:4px solid var(--brand); padding:12px 16px; border-radius:0 8px 8px 0; margin:16px 0; font-size:14px; color:#334155; }
+  .doc-footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); color:#64748b; font-size:12.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div><a href="../index.html">← 返回作品集首页</a></div>
+  <div class="badge">模块 03 & 04 · 协议与评测 SOP</div>
+</div>
+<div class="container">
+
+<h1>三行结构化 Caption 协议设计与外包盲评四阶控偏 SOP</h1>
+<div class="meta"><span>沉淀类型：AI 协议设计 &amp; 评测工程 SOP</span><span>所属模块：模块 03 &amp; 模块 04</span><span>说明：展示模型输入输出协议设计与主观评测质量控制机制，不含任何内部文档名与未公开数据</span></div>
+
+<div class="callout">
+  <strong>核心解决的问题：</strong>① 粗粒度 Emoji 无法驱动自然微表情联动，而自由自然语言又会导致下游视频生成模型不可控或画面崩坏；② 多人外包主观视频打分存在尺度漂移与敷衍标注，直接取均值会严重误导模型选型。
+</div>
+
+<h2>一、从 Emoji 到三行结构化 Caption：模型间通信协议设计</h2>
+<p>在「用户 Query → 文本大模型决策 → 全画幅视觉生成模型」链路中，通过对 5,000 条视频训练样本做逆向统计分析，制定了固定三行闭集结构化 Caption 协议，兼顾<strong>微表情细腻度</strong>与<strong>生成稳定性</strong>：</p>
+
+<table>
+  <thead><tr><th>行序</th><th>结构定义</th><th>闭集规模与语法约束</th><th>典型设计判断（Why）</th></tr></thead>
+  <tbody>
+    <tr><td><strong>第 1 行：情绪行</strong></td><td><code>&lt;程度词+情绪状态&gt;人物交互状态，情绪XX。</code></td><td>4 档程度词（无修饰/轻微/比较/很）× 30 种闭集情绪状态，每段 1–2 个标签</td><td>程度词仅允许出现在情绪行，禁止污染微表情标签，防止模型对幅度理解混乱</td></tr>
+    <tr><td><strong>第 2 行：微表情行</strong></td><td>按<strong>眼神→眼睛→眉毛→鼻子→脸部→嘴巴</strong>固定解剖顺序排列带标签短句</td><td>眼神 9 / 眼睛 12 / 眉毛 11 / 鼻子 9 / 脸部 8 / 嘴巴 10；每段选 3–5 个产生变化的部位，嘴巴必出以标识倾听/说话态</td><td>固定部位顺序对齐训练分布；删除冗余面部收尾套话，避免稀释有效动作注意力</td></tr>
+    <tr><td><strong>第 3 行：肢体行</strong></td><td><code>&lt;修饰词+基底动作&gt;轨迹描述；人物身体躯干保持稳定。</code></td><td>修饰词（大幅/快慢/单次/连续等）与基底词（头9/呼吸4/肩4/躯干6/手臂10/手部19）置于同一尖括号内</td><td><strong>能力边界硬约束：</strong>因生成模型接触渲染易崩坏，协议层严禁出现外部实物与接触动作；动作分「起手—持续—回落」跨片承接末态</td></tr>
+  </tbody>
+</table>
+
+<h3>确定性规则校验层（Python 硬门控代码示例）</h3>
+<p>为避免单纯依赖 LLM 裁判产生漏判，将所有格式、闭集词表、解剖学顺序、倾听/说话嘴部互斥、画面外信息与禁持物红线编写为确定性 Python 校验器（节选自自建 <code>digital-actor-eval</code> Skill）：</p>
+<pre><code># 节选自 scripts/check_caption.py：三行结构、嘴部态标识与闭集顺序确定性校验
+def verify_caption_structure(lines, state):
+    issues = []
+    if len(lines) != 3:
+        return [f"行数异常：当前 {len(lines)} 行，协议要求严格 3 行（情绪/微表情/肢体）"]
+
+    emo_tags  = TAG.findall(lines[0])
+    face_tags = TAG.findall(lines[1])
+    body_tags = TAG.findall(lines[2])
+
+    # 1. 嘴巴维度是区分「倾听态（闭合）」与「说话态（自然开合）」的强制锚点
+    mouth_tags = [t for t in face_tags if FACE_VOCAB.get(t) == "嘴巴"]
+    if not mouth_tags:
+        issues.append("行2 缺失嘴巴维度标签（倾听态须闭合、说话态须开合）")
+    elif state == "listen" and any(t in MOUTH_SPEAKING_ONLY for t in mouth_tags):
+        issues.append(f"倾听态出现说话嘴型标签：{mouth_tags}")
+
+    # 2. 微表情解剖部位顺序校验（眼神→眼睛→眉毛→鼻子→脸部→嘴巴）
+    ranks = [FACE_ORDER[FACE_VOCAB[t]] for t in face_tags if t in FACE_VOCAB]
+    if ranks != sorted(ranks):
+        issues.append("行2 微表情部位未按「眼神→眼→眉→鼻→脸→嘴」标准顺序排列")
+
+    # 3. 实物交互防崩坏红线扫描
+    obj_hits = [w for w in FORBIDDEN_OBJECT_WORDS if w in "".join(lines)]
+    if obj_hits:
+        issues.append(f"命中禁持物红线词 {obj_hits}：视觉模型不支持手物接触渲染")
+    return issues</code></pre>
+
+<h2>二、外包多人盲评培训与四阶尺度拉齐 SOP</h2>
+<p>在组织 10+ 轮外包视频主观评测中，为解决「不同评测员对 0/1/2 分临界点理解不一」「看文件名猜出新旧版本产生倾向性」「个别评测员敷衍漏标拉偏整体排序」三大痛点，制定并跑通四阶段标准作业程序：</p>
+
+<table>
+  <thead><tr><th>阶段</th><th>关键动作</th><th>质量控制机制与工具支撑</th></tr></thead>
+  <tbody>
+    <tr><td><strong>阶段 1：匿名盲评包与前置培训（0–30min）</strong></td><td>统一使用中性代号（<code>模型 A/B/C/D</code>）封装待测视频；下发单文件离线评测网页，用正反典型案例拉齐 0/1/2 分定义</td><td>自研 HTML 盲评工具强制「非 2 分必须勾选二级指标与具体问题标签」，杜绝只打低分不写原因</td></tr>
+    <tr><td><strong>阶段 2：10% 样本试标控偏（中途校准）</strong></td><td>全员完成前 10% 样本后暂停并导出结果，与 PM 预先盲打的「金标答案」逐条比对，拉会公开复盘分歧项</td><td>重点对齐「幅度偏小判 1 分还是 0 分」「近邻手势退化如何归类」等临界边界，对齐后全员回溯修正前 10%</td></tr>
+    <tr><td><strong>阶段 3：低质样本清洗与一致性筛查</strong></td><td>回收全量标注 HTML/JSON 后，先按有效问题记录量剔除敷衍样本；再对剩余有效评测员计算每段打分一致性</td><td>例：在四模型剧本盲评中，按有效问题标注量门槛剔除 3 份敷衍答卷后，真实版本胜负关系得以准确还原；≥70% 评测员一致的样本直接采信众数</td></tr>
+    <tr><td><strong>阶段 4：高分歧样本 PM 人工终审定标</strong></td><td>脚本自动筛出评测员打分分散（无明显众数或跨 0/2 分对立）的争议片段，生成复评页面由 PM 逐条终审替换</td><td>兼顾大规模评测吞吐效率与关键 Badcase 判定精度，输出准确率、可用率、优质率、并集可达率及 GSB 结论页</td></tr>
+  </tbody>
+</table>
+
+<div class="doc-footer"><span>AI Product Portfolio · 协议设计与评测工程 SOP</span><span>配套在线交互工具见作品集「双视频对比盲评页」与「5人汇总结论看板」</span></div>
+
+</div>
+</body>
+</html>

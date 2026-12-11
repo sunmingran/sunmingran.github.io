@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个人项目 | 孙明然 · AI 产品经理作品集</title>
+<meta name="description" content="实习之外独立完成的系统设计与产品实践：基于因果推断的多智能体协同舆论反转检测系统等。">
+<meta name="author" content="孙明然">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230f1013'/><text x='16' y='22' font-family='Georgia,serif' font-size='19' fill='%23ffffff' text-anchor='middle'>S</text></svg>">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-brand" href="index.html"><span class="brand-dot"></span>孙明然 · AI PM Portfolio</a>
+    <nav class="site-nav" aria-label="主导航">
+        <a href="index.html">总览</a>
+        <a href="experience.html">实习经历</a>
+        <a href="projects.html" aria-current="page">个人项目</a>
+        <a href="demos.html">交互 Demo</a>
+        <a href="docs.html">方法论文档</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深浅主题">深色</button>
+  </div>
+</header>
+<main id="main">
+<nav class="breadcrumb"><a href="index.html">总览</a> <span class="sep">/</span> <span>个人项目</span></nav>
+<div class="page-head">
+<div class="kicker">Personal Projects · 独立设计</div>
+<h1>个人项目</h1>
+<p class="lede">实习工作之外独立完成的系统与产品设计实践。每一个都从真实问题定义出发，落到可运行的架构与可验证的结果。</p>
+</div>
+<section><div class="proj-list">
+<div class="proj-card">
+<div class="more-status">已落地 · 可运行</div>
+<h2 class="proj-title">基于因果推断的多智能体协同舆论反转检测系统</h2>
+<div class="proj-metrics">
+<div class="proj-metric"><div class="pm-num">0.8</div><div class="pm-label">反转点检测 F1-score</div></div>
+<div class="proj-metric"><div class="pm-num">+12%</div><div class="pm-label">较单一 LLM 直接分类提升</div></div>
+<div class="proj-metric"><div class="pm-num">0</div><div class="pm-label">死循环 / Agent 混乱次数</div></div>
+</div>
+<p class="proj-summary">面向社交媒体舆论反转点检测：DataAgent / HypothesisAgent / DagDiscoveryAgent / StatAgent / CriticAgent / ReportAgent 六智能体由 coordinator 回合制调度（max_rounds=20），统计判定走确定性代码，末端设质量审查 Agent。在 2017 年 Harvey 飓风 Tweets 数据集上 F1-score 达 0.8，较单一 LLM 直接分类提升 12%，运行中从未出现死循环或 Agent 混乱。</p>
+<figure class="proj-figure"><img src="assets/img/opinion-reversal-architecture.jpg" alt="基于因果推断的多智能体协同舆论反转检测系统 架构图" loading="lazy" decoding="async"><figcaption>系统架构：工具层 / 智能体层 / 共享介质层三层结构，六条设计决策对应标注</figcaption></figure>
+<h3 class="proj-sub">设计要点</h3>
+<ul class="feature-list proj-highlights">
+<li>六条产品设计决策逐条对治具体失败模式：回合制调度防对话漂移、确定性代码消除统计幻觉、末端 CriticAgent 强制审查</li>
+<li>共享介质层采用「群聊式上下文 + 黑板」：对话日志降 Agent 间耦合，黑板保证状态一致与可回溯</li>
+<li>终止条件为 report_written + 全员 PASS + 20 轮上限，保证系统必然结束且结果已审查</li>
+</ul>
+<div class="tag-row">
+<span class="tag-chip">Multi-Agent</span>
+<span class="tag-chip">Causal Inference</span>
+<span class="tag-chip">DAG 因果发现</span>
+<span class="tag-chip">Python</span>
+</div>
+<div class="card-actions proj-actions">
+<a class="btn primary" href="docs/opinion-reversal-multiagent.html">阅读架构与设计决策详解</a>
+</div>
+</div>
+</div></section>
+<p class="note">个人项目均从真实问题定义出发，落到可运行的架构与可验证的结果；数据集与实验参数已做合规脱敏，原始文档见各项目内链。</p>
+<nav class="pager"><a href="experience.html">← 实习经历</a><a href="demos.html">交互 Demo →</a></nav>
+</main>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <span>© 2026 孙明然</span>
+    <span>静态站点 · 零依赖 · 托管于 GitHub Pages</span>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

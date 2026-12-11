@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>策略层离线验证平台 · Strategy Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0b0f;
+    --panel:#12141c;
+    --panel-2:#171a24;
+    --line:#242838;
+    --line-soft:#1c1f2b;
+    --txt:#e7e9f0;
+    --txt-dim:#8b90a6;
+    --txt-faint:#5a5f74;
+    --accent:#00e5b0;      /* mint */
+    --accent-2:#ff5c8a;    /* pink */
+    --amber:#ffb020;
+    --violet:#8b7bff;
+    --red:#ff4d5e;
+    --exp:#00e5b0;
+    --act:#8b7bff;
+    --radius:14px;
+    --mono:'Space Mono',ui-monospace,monospace;
+    --sans:'Sora',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(1200px 600px at 82% -10%, rgba(139,123,255,.10), transparent 60%),
+      radial-gradient(900px 500px at 5% 0%, rgba(0,229,176,.08), transparent 55%),
+      var(--bg);
+    color:var(--txt);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.45;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--accent);color:#04120e}
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.035;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+  /* ---------- top bar ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;gap:20px;
+    padding:16px 26px;
+    background:rgba(10,11,15,.82);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{display:flex;align-items:center;gap:13px}
+  .logo .mark{
+    width:38px;height:38px;border-radius:11px;position:relative;
+    background:linear-gradient(135deg,var(--accent),#04a17d);
+    box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 8px 24px -8px var(--accent);
+    display:grid;place-items:center;flex:none;
+  }
+  .logo .mark::before{content:"";width:16px;height:16px;border:2.5px solid #04120e;border-radius:4px;
+    border-right-color:transparent;border-bottom-color:transparent;transform:rotate(45deg)}
+  .logo h1{font-size:15px;font-weight:800;letter-spacing:.3px}
+  .logo .sub{font-family:var(--mono);font-size:10.5px;color:var(--txt-faint);letter-spacing:2px;text-transform:uppercase}
+  header .spacer{flex:1}
+  .pill{font-family:var(--mono);font-size:11px;color:var(--txt-dim);border:1px solid var(--line);
+    padding:7px 12px;border-radius:100px;display:flex;align-items:center;gap:7px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  .wrap{max-width:1580px;margin:0 auto;padding:26px 26px 90px}
+
+  /* section title */
+  .sec-h{display:flex;align-items:baseline;gap:14px;margin:34px 0 16px}
+  .sec-h .idx{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:1px}
+  .sec-h h2{font-size:19px;font-weight:700;letter-spacing:.2px}
+  .sec-h .hint{font-size:12.5px;color:var(--txt-dim);margin-left:auto}
+  .sec-h .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent);align-self:center;max-width:120px}
+
+  .grid{display:grid;gap:18px}
+  .panel{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:20px}
+  .panel h3{font-size:13px;font-weight:700;letter-spacing:.4px;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+  .panel h3 .tag{font-family:var(--mono);font-size:9.5px;padding:3px 7px;border-radius:5px;letter-spacing:.5px}
+  .tag-a{background:rgba(0,229,176,.14);color:var(--accent);border:1px solid rgba(0,229,176,.3)}
+  .tag-b{background:rgba(255,92,138,.14);color:var(--accent-2);border:1px solid rgba(255,92,138,.3)}
+  .muted{color:var(--txt-dim);font-size:12.5px}
+
+  /* ---------- input area ---------- */
+  .io-grid{grid-template-columns:1.15fr .85fr}
+  textarea{width:100%;min-height:230px;resize:vertical;background:#0c0e15;border:1px solid var(--line);
+    border-radius:10px;color:#c6ffe9;font-family:var(--mono);font-size:12px;line-height:1.7;padding:14px;tab-size:2}
+  textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,229,176,.12)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{font-family:var(--sans);font-weight:600;font-size:12.5px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--txt);padding:9px 15px;border-radius:9px;cursor:pointer;
+    transition:.15s;display:inline-flex;align-items:center;gap:7px;letter-spacing:.2px}
+  .btn:hover{border-color:var(--accent);color:#fff;transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),#04a17d);color:#04120e;border-color:transparent;font-weight:700}
+  .btn.primary:hover{box-shadow:0 8px 26px -8px var(--accent)}
+  .btn.ghost{background:transparent}
+  .btn:active{transform:translateY(0)}
+  .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .lchip{font-family:var(--mono);font-size:10.5px;padding:4px 8px;border-radius:6px;border:1px solid var(--line-soft);color:var(--txt-dim)}
+  .lchip.exp{border-color:rgba(0,229,176,.35);color:var(--exp)}
+  .lchip.act{border-color:rgba(139,123,255,.4);color:#b3a9ff}
+
+  /* dropzone + caselist */
+  .dropzone{border:1.5px dashed var(--line);border-radius:11px;padding:20px;text-align:center;cursor:pointer;
+    transition:.15s;background:#0c0e15}
+  .dropzone:hover,.dropzone.drag{border-color:var(--accent);background:rgba(0,229,176,.05)}
+  .dz-icon{font-size:26px;color:var(--accent);margin-bottom:6px}
+  .dz-t{font-size:13px;color:var(--txt)}
+  .dz-t b{color:var(--accent)}
+  .dz-s{font-size:10.5px;color:var(--txt-faint);margin-top:6px;font-family:var(--mono);line-height:1.6}
+  .caselist{margin-top:14px;max-height:210px;overflow:auto;border:1px solid var(--line-soft);border-radius:10px;background:#0c0e15}
+  .cl-empty{color:var(--txt-faint);text-align:center;padding:22px;font-family:var(--mono);font-size:11.5px}
+  .cl-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-bottom:1px solid var(--line-soft);cursor:pointer;transition:.12s}
+  .cl-item:last-child{border-bottom:none}
+  .cl-item:hover{background:#12141c}
+  .cl-item.active{background:linear-gradient(90deg,rgba(0,229,176,.1),transparent);border-left:2px solid var(--accent)}
+  .cl-item .ci-idx{font-family:var(--mono);font-size:10px;color:var(--txt-faint);width:26px;flex:none}
+  .cl-item .ci-name{font-size:12.5px;color:var(--txt);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cl-item .ci-meta{font-family:var(--mono);font-size:10px;color:var(--txt-dim);flex:none}
+  .cl-item .ci-v{font-family:var(--mono);font-size:9.5px;padding:2px 6px;border-radius:5px;flex:none}
+  .cl-item .ci-del{color:var(--txt-faint);flex:none;padding:2px 6px;border-radius:5px;font-size:13px}
+  .cl-item .ci-del:hover{color:var(--red);background:rgba(255,77,94,.1)}
+  .case-nav{display:flex;align-items:center;gap:10px}
+  .nav-read{font-family:var(--mono);font-size:12px;color:var(--accent);min-width:120px;text-align:center}
+
+  /* strategy config */
+  .cfg{display:flex;flex-direction:column;gap:12px}
+  .cfg-item{border:1px solid var(--line-soft);border-radius:10px;padding:12px 13px;background:#0e1017}
+  .cfg-item.on{border-color:rgba(0,229,176,.3);background:linear-gradient(180deg,rgba(0,229,176,.05),#0e1017)}
+  .cfg-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .cfg-top .name{font-size:12.5px;font-weight:600}
+  .cfg-top .name small{display:block;color:var(--txt-faint);font-weight:400;font-size:11px;margin-top:2px}
+  .cfg-body{margin-top:10px;display:none;gap:12px;align-items:center;flex-wrap:wrap}
+  .cfg-item.on .cfg-body{display:flex}
+  .cfg-body label{font-size:11.5px;color:var(--txt-dim);display:flex;align-items:center;gap:7px}
+  input[type=range]{width:130px;accent-color:var(--accent)}
+  .val{font-family:var(--mono);color:var(--accent);font-size:12px;min-width:44px;text-align:right}
+  select{background:#0c0e15;border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:5px 8px;font-family:var(--mono);font-size:11px}
+  /* switch */
+  .sw{position:relative;width:40px;height:22px;flex:none}
+  .sw input{opacity:0;width:0;height:0}
+  .sw span{position:absolute;inset:0;background:#2a2e40;border-radius:100px;transition:.2s;cursor:pointer}
+  .sw span::before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+  .sw input:checked + span{background:var(--accent)}
+  .sw input:checked + span::before{transform:translateX(18px)}
+
+  .ab-cfg{grid-template-columns:1fr 1fr}
+
+  /* run bar */
+  .runbar{display:flex;align-items:center;gap:14px;margin:22px 0 6px;padding:16px 18px;
+    border:1px solid var(--line);border-radius:var(--radius);
+    background:linear-gradient(90deg,rgba(0,229,176,.05),rgba(255,92,138,.05))}
+  .runbar .txt{font-size:13px}
+  .runbar .txt b{color:var(--accent)}
+
+  /* ---------- timeline ---------- */
+  .tl-panel{overflow:hidden}
+  .tl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .legend{display:flex;gap:16px;font-size:11.5px;color:var(--txt-dim);flex-wrap:wrap}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .tl-scroll{overflow-x:auto;padding-bottom:8px}
+  .tl-inner{min-width:760px}
+  .ruler{position:relative;height:22px;margin-left:70px;border-bottom:1px dashed var(--line);margin-bottom:6px}
+  .tick{position:absolute;top:0;font-family:var(--mono);font-size:9.5px;color:var(--txt-faint);transform:translateX(-50%)}
+  .tick::after{content:"";position:absolute;left:50%;top:16px;width:1px;height:6px;background:var(--line)}
+  .track{display:flex;align-items:center;margin-bottom:9px}
+  .track-label{width:70px;flex:none;font-family:var(--mono);font-size:10.5px;color:var(--txt-dim);letter-spacing:.5px}
+  .track-lane{position:relative;flex:1;height:40px;background:
+      repeating-linear-gradient(90deg,transparent,transparent 49px,var(--line-soft) 49px,var(--line-soft) 50px);
+    border-radius:8px;border:1px solid var(--line-soft)}
+  .seg{position:absolute;top:5px;height:30px;border-radius:6px;font-size:10.5px;font-family:var(--mono);
+    display:flex;align-items:center;padding:0 8px;color:#04120e;font-weight:700;cursor:default;
+    overflow:hidden;white-space:nowrap;transition:.15s;border:1px solid rgba(0,0,0,.2)}
+  .seg:hover{transform:translateY(-1px);z-index:5;box-shadow:0 6px 18px -6px rgba(0,0,0,.6);filter:brightness(1.08)}
+  .seg.exp{background:linear-gradient(180deg,#22f0bf,#00c89a)}
+  .seg.act{background:linear-gradient(180deg,#a99cff,#7b6bff);color:#0b0a1a}
+  .seg.ghost{opacity:.28;filter:grayscale(.5)}
+  .seg.dropped{background:repeating-linear-gradient(45deg,#3a2030,#3a2030 6px,#301826 6px,#301826 12px);color:var(--red);border:1px dashed var(--red)}
+  .seg .q{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--amber)}
+  .tl-empty{color:var(--txt-faint);text-align:center;padding:40px;font-family:var(--mono);font-size:12px}
+
+  /* decision log */
+  .log{margin-top:14px;max-height:180px;overflow:auto;border:1px solid var(--line-soft);border-radius:10px;background:#0c0e15}
+  .log-item{display:flex;gap:11px;padding:8px 13px;border-bottom:1px solid var(--line-soft);font-size:11.5px;align-items:baseline}
+  .log-item:last-child{border-bottom:none}
+  .log-item .t{font-family:var(--mono);color:var(--txt-faint);flex:none;width:64px}
+  .log-item .k{font-family:var(--mono);font-size:9.5px;padding:2px 6px;border-radius:5px;flex:none;text-transform:uppercase;letter-spacing:.5px}
+  .k-queue{background:rgba(255,176,32,.15);color:var(--amber)}
+  .k-hold{background:rgba(0,229,176,.15);color:var(--accent)}
+  .k-override{background:rgba(139,123,255,.18);color:#b3a9ff}
+  .k-drop{background:rgba(255,77,94,.15);color:var(--red)}
+  .k-mutex{background:rgba(255,92,138,.15);color:var(--accent-2)}
+  .k-pass{background:rgba(120,130,160,.15);color:var(--txt-dim)}
+  .log-item .msg{color:var(--txt)}
+  .log-item .msg b{color:#fff}
+
+  /* ---------- render / playback ---------- */
+  .stage-grid{grid-template-columns:1fr 1fr}
+  .stage{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);
+    background:#0c0e15;aspect-ratio:16/10;display:grid;place-items:center}
+  .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .18s}
+  .stage img.show{opacity:1}
+  .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:4}
+  .stage .stage-emoji{font-size:88px}
+  .stage .noimg{position:absolute;inset:0;display:grid;place-items:center;color:var(--txt-faint);font-family:var(--mono);font-size:12px}
+  .stage-cap{position:absolute;left:12px;top:12px;z-index:3;display:flex;gap:7px;align-items:center}
+  .stage-cap .badge{font-family:var(--mono);font-size:10px;padding:4px 9px;border-radius:6px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.1)}
+  .act-overlay{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  .act-badge{font-family:var(--mono);font-size:11px;padding:6px 11px;border-radius:8px;background:rgba(139,123,255,.9);color:#0b0a1a;font-weight:700;
+    box-shadow:0 6px 18px -6px #7b6bff;animation:popin .25s}
+  @keyframes popin{from{transform:translateY(6px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+  .now-exp{position:absolute;left:12px;bottom:12px;z-index:3;font-family:var(--mono);font-size:12px;color:#fff;
+    padding:6px 11px;border-radius:8px;background:rgba(0,0,0,.5);backdrop-filter:blur(6px)}
+
+  .player{display:flex;align-items:center;gap:14px;margin-top:16px}
+  .scrub{flex:1;position:relative;height:34px}
+  .scrub input{width:100%;accent-color:var(--accent);position:relative;z-index:2}
+  .time-read{font-family:var(--mono);font-size:12px;color:var(--accent);min-width:104px;text-align:right}
+  .play-btn{width:46px;height:46px;border-radius:50%;flex:none;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),#04a17d);color:#04120e;font-size:16px;display:grid;place-items:center;
+    box-shadow:0 8px 24px -8px var(--accent);transition:.15s}
+  .play-btn:hover{transform:scale(1.06)}
+
+  /* ---------- GSB ---------- */
+  .gsb-wrap{grid-template-columns:1fr}
+  .gsb-panel{display:flex;flex-direction:column;gap:16px}
+  .gsb-btns{display:flex;gap:12px;flex-wrap:wrap}
+  .gsb-btn{flex:1;min-width:150px;border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;
+    background:#0e1017;transition:.15s;text-align:center}
+  .gsb-btn:hover{transform:translateY(-2px)}
+  .gsb-btn .em{font-size:22px;display:block;margin-bottom:6px}
+  .gsb-btn .lb{font-weight:700;font-size:14px}
+  .gsb-btn .ds{font-size:11px;color:var(--txt-dim);margin-top:3px}
+  .gsb-btn.sel.good{border-color:var(--accent);background:rgba(0,229,176,.1)}
+  .gsb-btn.sel.same{border-color:var(--amber);background:rgba(255,176,32,.1)}
+  .gsb-btn.sel.bad{border-color:var(--red);background:rgba(255,77,94,.1)}
+  .gsb-note{width:100%;background:#0c0e15;border:1px solid var(--line);border-radius:10px;color:var(--txt);
+    font-family:var(--sans);font-size:12.5px;padding:11px;resize:vertical;min-height:60px}
+  .gsb-note:focus{outline:none;border-color:var(--accent)}
+
+  /* results table */
+  .res-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+  .res-table th{text-align:left;font-family:var(--mono);font-size:10px;color:var(--txt-faint);text-transform:uppercase;
+    letter-spacing:1px;padding:9px 10px;border-bottom:1px solid var(--line)}
+  .res-table td{padding:10px;border-bottom:1px solid var(--line-soft);color:var(--txt-dim)}
+  .res-table td b{color:var(--txt)}
+  .verdict{font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:6px;font-weight:700}
+  .v-good{background:rgba(0,229,176,.15);color:var(--accent)}
+  .v-same{background:rgba(255,176,32,.15);color:var(--amber)}
+  .v-bad{background:rgba(255,77,94,.15);color:var(--red)}
+  .stat-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+  .stat{flex:1;min-width:120px;border:1px solid var(--line-soft);border-radius:10px;padding:13px 15px;background:#0e1017}
+  .stat .n{font-family:var(--mono);font-size:24px;font-weight:700}
+  .stat .l{font-size:11px;color:var(--txt-dim);margin-top:3px}
+
+  footer{text-align:center;color:var(--txt-faint);font-family:var(--mono);font-size:11px;padding:40px 0 10px;letter-spacing:.5px}
+
+  /* ---------- Render2D 对接区 ---------- */
+  .r2d-cfg{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+  .r2d-cfg label{font-size:12px;color:var(--txt-dim);display:flex;flex-direction:column;gap:5px}
+  .r2d-cfg input[type=text]{background:#0c0e15;border:1px solid var(--line);border-radius:8px;color:var(--txt);
+    font-family:var(--mono);font-size:12px;padding:8px 10px;width:340px}
+  .r2d-cfg input[type=text]:focus{outline:none;border-color:var(--accent)}
+  .r2d-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .r2d-job{border:1px solid var(--line-soft);border-radius:12px;padding:16px;background:#0e1017;display:flex;flex-direction:column;gap:10px}
+  .r2d-job h4{font-size:13px;font-weight:600}
+  .r2d-status{font-family:var(--mono);font-size:11px;color:var(--txt-dim);display:flex;align-items:center;gap:7px;min-height:22px}
+  .r2d-dot{width:8px;height:8px;border-radius:50%;background:var(--txt-faint);flex-shrink:0}
+  .r2d-dot.running{background:var(--amber);animation:blink 1s infinite}
+  .r2d-dot.done{background:var(--accent)}
+  .r2d-dot.failed{background:var(--red)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+  .r2d-video{width:100%;border-radius:8px;background:#0c0e15;border:1px solid var(--line);aspect-ratio:16/9;
+    display:flex;align-items:center;justify-content:center;color:var(--txt-faint);font-size:12px;font-family:var(--mono);overflow:hidden}
+  .r2d-video video{width:100%;height:100%;object-fit:contain;border-radius:8px}
+  .r2d-log{font-family:var(--mono);font-size:11px;color:var(--txt-dim);background:#0c0e15;border:1px solid var(--line-soft);
+    border-radius:8px;padding:10px;max-height:120px;overflow-y:auto;white-space:pre-wrap;word-break:break-all}
+  .casejson-preview{font-family:var(--mono);font-size:10.5px;color:var(--txt-dim);background:#0c0e15;border:1px solid var(--line-soft);
+    border-radius:8px;padding:10px;max-height:160px;overflow-y:auto;white-space:pre;word-break:break-all}
+  .r2d-audio-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .r2d-audio-row label{font-size:12px;color:var(--txt-dim)}
+  .file-btn{background:#0c0e15;border:1px solid var(--line);border-radius:8px;color:var(--txt-dim);
+    font-size:12px;padding:6px 12px;cursor:pointer;font-family:var(--sans)}
+  .file-btn:hover{border-color:var(--accent);color:var(--txt)}
+  @media(max-width:1000px){.io-grid,.ab-cfg,.stage-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div style="background:#0f172a;color:#e2e8f0;padding:8px 18px;font:13px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;">
+  <div><a href="../index.html" style="color:#60a5fa;text-decoration:none;font-weight:600;">← 返回作品集首页</a> <span style="color:#64748b;margin:0 8px;">|</span> <span style="color:#94a3b8;">Vibe Coding 自研工具在线预览（已做企业信息与肖像脱敏）</span></div>
+  <div style="font-size:12px;color:#94a3b8;">纯前端单文件离线架构 · 零后端依赖</div>
+</div>
+
+<div class="grain"></div>
+
+<header>
+  <div class="logo">
+    <div class="mark"></div>
+    <div>
+      <h1>Strategy Lab</h1>
+      <div class="sub">实时驱动数字人 · 策略层离线验证</div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="pill"><span class="dot"></span> OFFLINE / 绕过文本模型</div>
+  <div class="pill" id="stateLabel">标签序列 → 策略层 → 端上渲染</div>
+</header>
+
+<div class="wrap">
+
+  <!-- 1. INPUT -->
+  <div class="sec-h">
+    <span class="idx">01</span><h2>标签序列输入</h2><div class="rule"></div>
+    <span class="hint">固定标签序列（带时间戳），完全绕过文本标签模型，保证同一输入 100% 可复现</span>
+  </div>
+  <div class="grid io-grid">
+    <div class="panel">
+      <h3>输入标签流 <span class="tag tag-a">JSON</span> <span class="tag tag-b" id="curCaseTag" style="display:none"></span></h3>
+      <p class="muted" style="margin:4px 0 12px">帧格式（推荐）：<code style="color:var(--accent);font-family:var(--mono);font-size:10.5px">{action, expression, audio, dur_ms, priority?}</code></p>
+      <p class="muted" style="margin:0 0 12px;font-size:11px">— <code style="color:var(--accent-2);font-family:var(--mono)">audio</code> = "xxx.wav"（语音帧）/ 数字（静音ms）。”。</p>
+      <textarea id="inputJson" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" onclick="loadSample('flicker')">⭐ 示例 · 表情高频抖动（测最短保持）</button>
+        <button class="btn" onclick="loadSample('expr')">示例 · 表情序列</button>
+        <button class="btn" onclick="loadSample('act')">示例 · 动作优先级竞争</button>
+        <button class="btn ghost" onclick="loadSample('mix')">混合场景</button>
+        <button class="btn ghost" onclick="saveEditorToCase()">↳ 保存到当前用例</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>批量导入 & 用例集 <span class="tag tag-a">BATCH</span></h3>
+      <p class="muted" style="margin:4px 0 10px">支持一次导入多个文件（JSON / CSV）。每个文件或每个 case_id 视为一条用例。</p>
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept=".json,.csv" multiple hidden>
+        <div class="dz-inner">
+          <div class="dz-icon">⤓</div>
+          <div class="dz-t">拖拽文件到此，或 <b>点击选择</b></div>
+          <div class="dz-s">JSON：单用例事件数组 / 多用例 [{name,events}] ；CSV：列含 case_id,type,label,start,dur,priority</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" onclick="addSamplesAsCases()">＋ 载入 3 个内置示例为用例</button>
+        <button class="btn ghost" onclick="clearCases()">清空用例集</button>
+        <button class="btn ghost" onclick="downloadTemplate('json')">⤓ JSON模板</button>
+        <button class="btn ghost" onclick="downloadTemplate('csv')">⤓ CSV模板</button>
+      </div>
+      <div class="caselist" id="caseList"><div class="cl-empty">暂无用例，导入或载入示例后显示在这里</div></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:18px">
+    <h3>标签库 <span class="tag tag-a">ENUM</span></h3>
+    <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:6px">
+      <div><p class="muted" style="margin:0 0 8px">表情（含端上形象）</p><div class="chip-row" id="expLib"></div></div>
+      <div><p class="muted" style="margin:0 0 8px">动作（形象包驱动，默认优先级）</p><div class="chip-row" id="actLib"></div></div>
+      <div><p class="muted" style="margin:0 0 8px">互斥对（命中即裁剪）</p><div class="chip-row" id="mutexLib"></div></div>
+    </div>
+  </div>
+
+  <!-- 2. STRATEGY A/B -->
+  <div class="sec-h">
+    <span class="idx">02</span><h2>策略配置 · A/B 对照</h2><div class="rule"></div>
+    <span class="hint">同一输入，两组策略并排对比 —— 关闭即得 passthrough 基线</span>
+  </div>
+  <div class="grid ab-cfg">
+    <div class="panel" id="cfgPanelA">
+      <h3>实验组 A <span class="tag tag-a">GROUP A</span></h3>
+      <div class="cfg" data-group="A"></div>
+    </div>
+    <div class="panel" id="cfgPanelB">
+      <h3>对照组 B <span class="tag tag-b">GROUP B</span></h3>
+      <div class="cfg" data-group="B"></div>
+    </div>
+  </div>
+
+  <div class="runbar">
+    <button class="btn primary" onclick="runExperiment()">▶ 运行策略（看时间线）</button>
+    <button class="btn" onclick="submitBothRenders()">🎬 生成 A/B 对比视频</button>
+    <button class="btn" onclick="runBatch()">⧉ 批量运行全部用例</button>
+    <div class="case-nav" id="caseNav" style="display:none">
+      <button class="btn ghost" onclick="stepCase(-1)">‹ 上一条</button>
+      <span class="nav-read" id="navRead">—</span>
+      <button class="btn ghost" onclick="stepCase(1)">下一条 ›</button>
+    </div>
+    <div class="txt">先点<b>运行策略</b>看第 03 区时间线（秒出，不渲染）；确认后再点<b>生成对比视频</b>提交渲染（较慢，单条约十几分钟）。</div>
+  </div>
+
+  <!-- 3. TIMELINE -->
+  <div class="sec-h">
+    <span class="idx">03</span><h2>策略处理后时间线</h2><div class="rule"></div>
+    <span class="hint">hover 色块查看该标签的调度决策</span>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="panel tl-panel">
+      <div class="tl-head"><h3>A · 时间线 <span class="tag tag-a">A</span></h3>
+        <div class="legend">
+          <span><i style="background:#00c89a"></i>表情</span>
+          <span><i style="background:#7b6bff"></i>动作</span>
+          <span><i style="background:#ffb020"></i>排队等待</span>
+          <span><i style="background:#ff4d5e"></i>被丢弃</span>
+        </div>
+      </div>
+      <div class="tl-scroll"><div class="tl-inner" id="tlA"><div class="tl-empty">尚未运行实验</div></div></div>
+      <div class="log" id="logA"></div>
+    </div>
+    <div class="panel tl-panel">
+      <div class="tl-head"><h3>B · 时间线 <span class="tag tag-b">B</span></h3>
+        <div class="legend">
+          <span><i style="background:#00c89a"></i>表情</span>
+          <span><i style="background:#7b6bff"></i>动作</span>
+          <span><i style="background:#ffb020"></i>排队</span>
+          <span><i style="background:#ff4d5e"></i>丢弃</span>
+        </div>
+      </div>
+      <div class="tl-scroll"><div class="tl-inner" id="tlB"><div class="tl-empty">尚未运行实验</div></div></div>
+      <div class="log" id="logB"></div>
+    </div>
+  </div>
+
+  <!-- 4. 端上渲染 + Render2D 真实视频（合并） -->
+  <div class="sec-h">
+    <span class="idx">04</span><h2>端上渲染 · 并排播放</h2><div class="rule"></div>
+    <span class="hint">时间轴驱动预览 · 运行实验后自动提交 Render2D 生成真实视频</span>
+  </div>
+
+  <!-- Render2D 配置（折叠在顶部，不抢主视觉） -->
+  <div class="panel" style="margin-bottom:14px">
+    <div class="r2d-cfg">
+      <label>Render2D 服务地址
+        <input type="text" id="r2dHost" value="http://localhost:8899/mock-render2d" placeholder="http://...">
+      </label>
+      <label style="flex:none">
+        <span>调试标注</span>
+        <select id="r2dDebug" style="background:#0c0e15;border:1px solid var(--line);border-radius:8px;color:var(--txt);font-family:var(--mono);font-size:12px;padding:8px 10px">
+          <option value="0">不显示</option>
+          <option value="1">显示排查信息</option>
+        </select>
+      </label>
+      <label style="flex:none">
+        <span>&nbsp;</span>
+        <button class="btn ghost" style="font-size:12px" onclick="stopRender()">⏹ 停止等待</button>
+      </label>
+      <label style="flex:none">
+        <span>A 组音频（可选，默认静音）</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="file" id="r2dAudioA" accept=".wav,.pcm" hidden>
+          <button class="file-btn" onclick="document.getElementById('r2dAudioA').click()" id="r2dAudioABtn">选择文件</button>
+          <span class="muted" id="r2dAudioAName" style="font-size:11px">未选择（用静音）</span>
+        </div>
+      </label>
+      <label style="flex:none">
+        <span>B 组音频（可选，默认静音）</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="file" id="r2dAudioB" accept=".wav,.pcm" hidden>
+          <button class="file-btn" onclick="document.getElementById('r2dAudioB').click()" id="r2dAudioBBtn">选择文件</button>
+          <span class="muted" id="r2dAudioBName" style="font-size:11px">未选择（用静音）</span>
+        </div>
+      </label>
+    </div>
+  </div>
+
+  <div class="grid stage-grid">
+    <!-- A -->
+    <div class="panel">
+      <h3>A · 端上效果 <span class="tag tag-a">A</span></h3>
+      <div class="stage" id="stageA" style="margin-top:12px">
+        <div class="noimg">运行实验后播放</div>
+        <div class="stage-cap"><span class="badge">GROUP A</span><span class="badge" id="stateBadgeA">—</span></div>
+        <div class="act-overlay" id="actA"></div>
+        <div class="now-exp" id="nowExpA"></div>
+      </div>
+      <div class="r2d-status" style="margin-top:10px"><span class="r2d-dot" id="r2dDotA"></span><span id="r2dStatusA">运行实验后自动提交渲染</span></div>
+      <div class="r2d-log" id="r2dLogA" style="display:none;margin-top:6px"></div>
+      <div class="row" style="gap:8px;display:none;margin-top:8px;flex-wrap:wrap" id="r2dLinksA"></div>
+    </div>
+    <!-- B -->
+    <div class="panel">
+      <h3>B · 端上效果 <span class="tag tag-b">B</span></h3>
+      <div class="stage" id="stageB" style="margin-top:12px">
+        <div class="noimg">运行实验后播放</div>
+        <div class="stage-cap"><span class="badge">GROUP B</span><span class="badge" id="stateBadgeB">—</span></div>
+        <div class="act-overlay" id="actB"></div>
+        <div class="now-exp" id="nowExpB"></div>
+      </div>
+      <div class="r2d-status" style="margin-top:10px"><span class="r2d-dot" id="r2dDotB"></span><span id="r2dStatusB">运行实验后自动提交渲染</span></div>
+      <div class="r2d-log" id="r2dLogB" style="display:none;margin-top:6px"></div>
+      <div class="row" style="gap:8px;display:none;margin-top:8px;flex-wrap:wrap" id="r2dLinksB"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <p class="muted" style="font-size:11px;margin-bottom:8px">时间轴预览（emoji 演示，视频生成后在上方并排播放）</p>
+    <div class="player">
+      <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+      <div class="scrub"><input type="range" id="scrub" min="0" max="1000" value="0" oninput="onScrub(this.value)"></div>
+      <div class="time-read" id="timeRead">0.00s / 0.00s</div>
+    </div>
+    <!-- 最近 5 条视频记录 -->
+    <div id="r2dHistory" style="margin-top:14px;display:none">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <p class="muted" style="font-size:11px;margin:0">最近生成记录（保留最近 5 条，刷新后仍在）：</p>
+        <button class="btn ghost" style="font-size:10px;padding:3px 8px" onclick="clearHistory()">清空记录</button>
+      </div>
+      <div id="r2dHistoryList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+
+  <!-- 诊断日志面板 -->
+  <div class="panel" style="margin-top:16px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+      <h3 style="margin:0">诊断日志 <span class="tag tag-a">DIAG</span></h3>
+      <span class="muted" style="font-size:11px">记录每次提交的 case_json、请求、响应，并自动抓取引擎 run.log 关键行,便于定位问题</span>
+      <span style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn ghost" style="font-size:11px" onclick="copyDiag()">⎘ 复制全部</button>
+        <button class="btn ghost" style="font-size:11px" onclick="downloadDiag()">⤓ 下载日志</button>
+        <button class="btn ghost" style="font-size:11px" onclick="clearDiag()">清空</button>
+      </span>
+    </div>
+    <pre id="diagPanel" style="font-family:var(--mono);font-size:11px;color:var(--txt-dim);background:#0c0e15;border:1px solid var(--line-soft);border-radius:8px;padding:12px;max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:0">（运行实验后，这里会记录完整的提交与引擎日志摘要）</pre>
+  </div>
+
+  <!-- 5. GSB -->
+  <div class="sec-h">
+    <span class="idx">05</span><h2>A/B 主观评测 · GSB</h2><div class="rule"></div>
+    <span class="hint">判定 A 相对 B 是否更优，结论可导出</span>
+  </div>
+  <div class="grid gsb-wrap">
+    <div class="panel gsb-panel">
+      <h3>本条样本评测</h3>
+      <p class="muted">当前样本：<b id="curCaseName" style="color:var(--txt)">—</b></p>
+      <div class="gsb-btns">
+        <div class="gsb-btn good" data-v="G" onclick="pickGSB('G')"><span class="em">▲</span><span class="lb">Good</span><div class="ds">A 明显优于 B</div></div>
+        <div class="gsb-btn same" data-v="S" onclick="pickGSB('S')"><span class="em">＝</span><span class="lb">Same</span><div class="ds">A 与 B 无明显差异</div></div>
+        <div class="gsb-btn bad"  data-v="B" onclick="pickGSB('B')"><span class="em">▼</span><span class="lb">Bad</span><div class="ds">A 劣于 B</div></div>
+      </div>
+      <textarea class="gsb-note" id="gsbNote" placeholder="观察记录：如表情切换是否更稳、有无闪切、动作是否及时/过度抢占、有无副作用…"></textarea>
+      <div class="row">
+        <button class="btn primary" onclick="saveVerdict()">保存本条结论</button>
+        <button class="btn ghost" onclick="exportCSV()">⤓ 导出评测结论 CSV</button>
+      </div>
+
+      <div class="stat-row" id="statRow" style="display:none"></div>
+      <table class="res-table" id="resTable" style="display:none">
+        <thead><tr><th>用例</th><th>A 策略</th><th>B 策略</th><th>GSB</th><th>备注</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<footer>STRATEGY LAB · 离线验证原型 · 标签→策略层→渲染 隔离验证 · 策略层仅做固定标签/优先级/时序/计数规则调度</footer>
+
+<script>
+/* ============================================================
+   标签库定义  —— 表情映射到真实端上形象图
+   ============================================================ */
+// 表情标签库（与业务 emoji 对应）
+const EXPRESSIONS = {
+  // key 为策略层标签名，cn 为中文说明，emoji 仅供展示
+  focused_calm:   {cn:'专注平静',   emoji:'😐', r:'专注平静'},
+  smile_teeth:    {cn:'微笑露齿',   emoji:'😀', r:'微笑_露齿笑'},
+  doubt:          {cn:'疑惑困惑',   emoji:'🤨', r:'疑惑_困惑_质疑'},
+  helpless:       {cn:'无奈惋惜',   emoji:'🥱', r:'无奈_惋惜_无语'},
+  anxious_worry:  {cn:'忧虑',       emoji:'😟', r:'忧虑'},
+  thinking:       {cn:'思考',       emoji:'🤔', r:'思考'},
+  anger:          {cn:'气愤',       emoji:'😠', r:'气愤'},
+  serious:        {cn:'严肃坚定',   emoji:'😤', r:'严肃_坚定_决心'},
+  approval:       {cn:'认同肯定',   emoji:'🤩', r:'认同肯定_羡慕欣赏_赞叹'},
+  disgust:        {cn:'讨厌厌恶',   emoji:'🙄', r:'讨厌_厌恶_嫌弃_不屑鄙夷'},
+  fear:           {cn:'焦急',       emoji:'😰', r:'焦急'},
+  sad:            {cn:'失望难过',   emoji:'😢', r:'失望_难过_委屈_哭泣'},
+  big_laugh:      {cn:'大笑',       emoji:'😂', r:'大笑'},
+  emphasis:       {cn:'强调',       emoji:'❗', r:'强调'},
+  // 复用表情（emoji 不同，但面部动画复用 alias 指向的 r）
+  awkward:        {cn:'尴尬(→平静)', emoji:'😅', alias:'focused_calm'},
+  surprise:       {cn:'惊讶(→疑惑)', emoji:'😮', alias:'doubt'},
+  coquettish:     {cn:'撒娇(→微笑)', emoji:'🥺', alias:'smile_teeth'},
+  whisper:        {cn:'悄悄话(→平静)',emoji:'🤫', alias:'focused_calm'},
+  lyrical:        {cn:'抒情(→认同)', emoji:'🥹', alias:'approval'},
+  panic:          {cn:'焦虑(→焦急)', emoji:'😥', alias:'fear'},
+};
+// 取表情送渲染引擎的真实面部动画标签（解析复用别名）
+function expRenderLabel(key){
+  const m = EXPRESSIONS[key];
+  if(!m) return '专注平静';
+  if(m.alias) return EXPRESSIONS[m.alias]?.r || '专注平静';
+  return m.r || '专注平静';
+}
+// 动作送渲染引擎的真实动作码（来自算法侧 controlled_actions 映射表）
+const ACTION_RENDER_CODE = {
+  nod:            'nod',        // 点头（微微笑）
+  chin_rest:      'chin',       // 摸下巴/托腮（思索/专注）
+  head_shake:     'shakehead',  // 摇头（严肃）
+  lean_back:      'recoil',     // 战术后仰/身体后倾（审视/惊讶）
+  wave:           'wavehands',  // 挥手（微笑）
+  lean_forward:   'leanlaugh',  // 身体前倾（感兴趣/拉近）
+  strong_gesture: 'emphasize',  // 手势强调（严肃）
+  shrug:          'shrug',      // 摊手+微微耸肩
+  thumbs_up:      'zan',        // 竖大拇指（赞赏）
+  light_applaud:  'clap',       // 鼓掌（赞赏/激动）
+  hands_together: 'pray',       // 双手合十（感谢/微笑）
+  facepalm:       'facepalm',   // 扶额/闭眼轻摇头
+  single_heart:   'bixin1',     // 单手比心
+  finger_tap:     'tap',        // 手指轻敲（虚空点按）
+  double_heart:   'heart',      // 双手比心
+  hair_tidy:      'preen',      // 整理头发/撩耳边碎发
+  none:           'none',       // 无动作
+};
+// 服务器当前 controlled_actions.txt 为空，接口只允许 action ∈ {default,"",listen_idle}，
+// 发真实动作码会被 400 拒绝。等算法把 controlled_actions.txt 填好后，把此开关改为 true 即可启用真实动作。
+const ACTIONS_ENABLED = false;
+function actRenderCode(key){
+  if (!ACTIONS_ENABLED) return 'default';
+  return ACTION_RENDER_CODE[key] || 'default';
+}
+// 动作标签库（priority 越大优先级越高，高优可打断低优）
+const ACTIONS = {
+  nod:            {cn:'点头（微微笑）',           priority:2},
+  chin_rest:      {cn:'单手托腮（思索/专注）',     priority:4},
+  head_shake:     {cn:'摇头（严肃）',              priority:4},
+  lean_back:      {cn:'战术后仰/身体后倾',         priority:4},
+  wave:           {cn:'挥手（微笑）',              priority:1},
+  lean_forward:   {cn:'身体前倾（感兴趣/拉近）',   priority:4},
+  strong_gesture: {cn:'强调手势（严肃）',          priority:4},
+  shrug:          {cn:'摊手/微微耸肩',             priority:4},
+  thumbs_up:      {cn:'竖大拇指（赞赏）',          priority:1},
+  light_applaud:  {cn:'轻声鼓掌/拍手（赞赏/激动）',priority:1},
+  hands_together: {cn:'双手合十（感谢/微笑）',     priority:1},
+  facepalm:       {cn:'扶额/闭眼轻摇头',           priority:4},
+  single_heart:   {cn:'单手比心',                  priority:1},
+  finger_tap:     {cn:'手指轻敲（虚空点按）',      priority:4},
+  double_heart:   {cn:'双手比心',                  priority:1},
+  hair_tidy:      {cn:'整理头发/擦耳边碎发',       priority:4},
+  none:           {cn:'无动作',                    priority:3},
+};
+// 互斥规则：按"表情类型 → 禁配动作组"定义
+// 互斥命中时：动作位改为 none（不改表情），并记录日志
+// 负面表情：helpless/anxious_worry/anger/disgust/fear/panic/sad
+//   禁配动作：thumbs_up/light_applaud/finger_snap/hands_together/wave（👍👏🫰🫶👋）
+// 开心表情：smile_teeth/approval/big_laugh/coquettish/lyrical
+//   禁配动作：head_shake/facepalm（🙅🤦）
+// 严肃表情：serious/emphasis/anger
+//   禁配动作：finger_snap/hands_together/wave/chin_rest（🫰🫶👋💁）
+// 疑问/思考表情：doubt/thinking/surprise
+//   禁配动作：thumbs_up/light_applaud/finger_snap/hands_together/hands_together_pray（👍👏🫰🫶🙏）
+
+const MUTEX_EXP_ACT = [
+  {
+    exps: ['helpless','anxious_worry','anger','disgust','fear','panic','sad'],
+    acts: ['thumbs_up','light_applaud','finger_snap','hands_together','wave'],
+    desc: '负面表情禁配正向/欢快动作'
+  },
+  {
+    exps: ['smile_teeth','approval','big_laugh','coquettish','lyrical'],
+    acts: ['head_shake','facepalm'],
+    desc: '开心表情禁配否定/无奈动作'
+  },
+  {
+    exps: ['serious','emphasis','anger'],
+    acts: ['finger_snap','hands_together','wave','chin_rest'],
+    desc: '严肃表情禁配轻松/亲昵动作'
+  },
+  {
+    exps: ['doubt','thinking','surprise'],
+    acts: ['thumbs_up','light_applaud','finger_snap','hands_together','hands_together_pray'],
+    desc: '疑问/思考表情禁配肯定/激动动作'
+  },
+];
+
+// 旧的 MUTEX 对（同类标签互斥，保留用于动作互斥如点头vs摇头）
+const MUTEX = [
+  ['nod', 'head_shake'],
+  ['lean_forward', 'shrug'],
+];
+
+/* ============================================================
+   输入格式：帧序列  (action, expression, wav_file | silence_ms)
+   每帧对应一段用户语音（wav）或静音段
+   ============================================================ */
+// 示例帧 → 展开成内部事件序列（每帧拆成 expression + action 各一条，时间戳累加）
+function framesToEvents(frames){
+  const events=[];
+  let t=0;
+  for(const f of frames){
+    const dur = typeof f.audio==='number'? f.audio : (f.dur_ms ?? 1500);
+    if(f.expression && f.expression!=='none'){
+      events.push({type:'expression', label:f.expression, start:t, dur,
+        _frame_type: typeof f.audio==='number'?'silence':'voice',
+        _audio: f.audio});
+    }
+    if(f.action && f.action!=='none'){
+      const prio = f.priority ?? ACTIONS[f.action]?.priority ?? 2;
+      events.push({type:'action', label:f.action, start:t, dur, priority:prio,
+        _frame_type: typeof f.audio==='number'?'silence':'voice',
+        _audio: f.audio});
+    }
+    t += dur;
+  }
+  return events;
+}
+
+/* ============================================================
+   策略定义（可开关 + 参数化） —— A/B 各一份配置
+   ============================================================ */
+function defaultCfg(){
+  return {
+    queue:      {on:true},
+    minHold:    {on:true,  ms:2500},
+    override:   {on:false},
+    mutex:      {on:false},
+    silenceReset:{on:false, ms:1200},   // 静音超 N ms 重置表情队列
+    expLimit:   {on:false, max:3},      // 表情队列长度上限
+    actMerge:   {on:false},             // 同类动作合并（避免重复）
+  };
+}
+// 默认做"单变量对照"：A、B 只差【最短保持】这一条，其余都关，
+// 这样 A vs B 的差异能干净地归因到"最短保持"策略。
+const CFG = { A: defaultCfg(), B: {queue:{on:true},minHold:{on:false,ms:2500},override:{on:false},mutex:{on:false},silenceReset:{on:false,ms:1200},expLimit:{on:false,max:3},actMerge:{on:false}} };
+
+const STRAT_META = [
+  {key:'queue',       name:'排队机制',              desc:'表情/动作按时序进入队列调度，后来的标签等待前者完成'},
+  {key:'minHold',     name:'表情最短保持时长',        desc:'每个表情至少保持 N ms；未满时后续表情排队等待', hasRange:true, min:500,max:5000,step:250,unit:'ms',path:'ms'},
+  {key:'override',    name:'动作优先级覆盖',          desc:'排队中低优先级动作可被更高优先级动作打断覆盖'},
+  {key:'mutex',       name:'互斥约束裁剪',            desc:'表情-动作互斥命中时，动作改为"无动作"（不改表情）；同类动作互斥时裁剪后者'},
+  {key:'silenceReset',name:'静音重置队列',            desc:'用户静音超过 N ms，清空剩余表情队列，回到平静态', hasRange:true, min:200,max:3000,step:100,unit:'ms',path:'ms'},
+  {key:'expLimit',    name:'表情队列长度上限',        desc:'队列中积压的表情超过 N 条时，丢弃最旧的', hasRange:true, min:1,max:8,step:1,unit:'个',path:'max'},
+  {key:'actMerge',    name:'同类动作合并',            desc:'相邻两个相同动作标签合并为一个，避免抖动式重复'},
+];
+
+/* ============================================================
+   策略引擎  —— 输入标签序列 → 处理后序列 + 决策日志
+   仅做固定标签 / 优先级 / 时序 / 计数 规则，无语义推理
+   ============================================================ */
+function runStrategy(events, cfg){
+  const log = [];
+  const exps = events.filter(e=>e.type==='expression').sort((a,b)=>a.start-b.start);
+  const acts = events.filter(e=>e.type==='action').sort((a,b)=>a.start-b.start);
+
+  /* ---- 表情：最短保持 + 排队 + 静音重置 + 队列上限 ---- */
+  const expQueue = [];
+  const expOut = [];
+  for(const e of exps){
+    const meta = EXPRESSIONS[e.label] || {cn:e.label};
+    let start = e.start, dur = e.dur;
+
+    // 静音重置：如果这帧是静音且超阈值，清空队列
+    if(cfg.silenceReset.on && e._frame_type==='silence' && dur >= cfg.silenceReset.ms){
+      if(expQueue.length){
+        log.push({t:e.start,k:'drop',msg:`静音 ${(dur/1000).toFixed(2)}s ≥ 阈值 ${(cfg.silenceReset.ms/1000).toFixed(2)}s，清空表情队列（${expQueue.length} 条）`});
+        expQueue.length=0;
+      }
+      expOut.push({...e, start, dur, _silent_reset:true});
+      continue;
+    }
+
+    if(cfg.minHold.on){
+      const minMs = cfg.minHold.ms;
+      if(expOut.length){
+        const prev = expOut[expOut.length-1];
+        const prevMinEnd = prev.start + Math.max(prev.dur, minMs);
+        if(start < prevMinEnd){
+          if(cfg.queue.on){
+            log.push({t:e.start,k:'queue',msg:`表情 <b>${meta.cn}</b> 到达时前一表情未满最短保持，排队至 ${(prevMinEnd/1000).toFixed(2)}s`});
+            start = prevMinEnd;
+            if(prev.dur < minMs){ prev.dur = minMs; prev.held=true;
+              log.push({t:prev.start,k:'hold',msg:`表情 <b>${EXPRESSIONS[prev.label]?.cn||prev.label}</b> 拉伸至最短保持 ${(minMs/1000).toFixed(2)}s`});
+            }
+          }
+        }
+      }
+      if(dur < minMs){ dur = minMs; }
+    }
+
+    // 队列长度上限
+    if(cfg.expLimit.on && expOut.length >= cfg.expLimit.max){
+      const dropped = expOut.shift();
+      log.push({t:e.start,k:'drop',msg:`表情队列已达上限 ${cfg.expLimit.max}，丢弃最旧：<b>${EXPRESSIONS[dropped.label]?.cn||dropped.label}</b>`});
+    }
+
+    expOut.push({...e, start, dur});
+  }
+  // 互斥（表情）
+  if(cfg.mutex.on){
+    for(let i=1;i<expOut.length;i++){
+      const a=expOut[i-1], b=expOut[i];
+      if(isMutex(a.label,b.label) && b.start < a.start+a.dur){
+        log.push({t:b.start,k:'mutex',msg:`表情 <b>${EXPRESSIONS[a.label]?.cn||a.label}</b> 与 <b>${EXPRESSIONS[b.label]?.cn||b.label}</b> 互斥，裁剪前者结尾`});
+        a.dur = Math.max(0, b.start - a.start);
+      }
+    }
+  }
+
+  /* ---- 动作：同类合并 + 优先级覆盖 + 排队 + 同类互斥 + 表情-动作互斥 ---- */
+  let actInput = [...acts];
+  if(cfg.actMerge.on){
+    const merged=[];
+    for(const a of actInput){
+      if(merged.length && merged[merged.length-1].label===a.label && a.start <= merged[merged.length-1].start+merged[merged.length-1].dur+200){
+        merged[merged.length-1].dur = (a.start+a.dur) - merged[merged.length-1].start;
+        log.push({t:a.start,k:'hold',msg:`同类动作 <b>${ACTIONS[a.label]?.cn||a.label}</b> 与前一条合并（避免抖动重复）`});
+      } else merged.push({...a});
+    }
+    actInput=merged;
+  }
+
+  // 表情-动作互斥预处理：找到与当前动作同时段的表情，命中互斥规则则把动作改为 none
+  function applyExpActMutex(actEvent, expOutArr) {
+    if(!cfg.mutex.on) return actEvent;
+    // 找同一时刻激活的表情
+    const activeExpLabel = (() => {
+      let cur = null;
+      for(const e of expOutArr){
+        if(actEvent.start >= e.start && actEvent.start < e.start + e.dur) cur = e.label;
+      }
+      return cur;
+    })();
+    if(!activeExpLabel) return actEvent;
+    // 查表情-动作互斥规则
+    for(const rule of MUTEX_EXP_ACT){
+      if(rule.exps.includes(activeExpLabel) && rule.acts.includes(actEvent.label)){
+        log.push({t:actEvent.start, k:'mutex', msg:`动作 <b>${ACTIONS[actEvent.label]?.cn||actEvent.label}</b> 与表情 <b>${EXPRESSIONS[activeExpLabel]?.cn||activeExpLabel}</b> 互斥（${rule.desc}），动作改为"无动作"`});
+        return {...actEvent, label:'none', _mutexReplaced:true};
+      }
+    }
+    return actEvent;
+  }
+
+  const actOut = [];
+  for(let a of actInput){
+    const meta = ACTIONS[a.label] || {cn:a.label};
+    const pr = a.priority ?? meta.priority ?? 2;
+    let start=a.start, dur=a.dur;
+    if(actOut.length){
+      const prev = actOut[actOut.length-1];
+      const prevEnd = prev.start+prev.dur;
+      const overlap = start < prevEnd;
+      if(overlap){
+        const prevPr = prev.priority ?? ACTIONS[prev.label]?.priority ?? 2;
+        if(cfg.override.on && pr > prevPr){
+          log.push({t:a.start,k:'override',msg:`动作 <b>${meta.cn}</b>(P${pr}) 覆盖排队中的 <b>${ACTIONS[prev.label]?.cn||prev.label}</b>(P${prevPr})，截断低优先级`});
+          prev.dur = Math.max(0, start-prev.start);
+          if(prev.dur < 150){ prev.dropped=true;
+            log.push({t:prev.start,k:'drop',msg:`低优先级动作 <b>${ACTIONS[prev.label]?.cn||prev.label}</b> 被完全覆盖丢弃`});
+          }
+        } else if(cfg.override.on && pr < prevPr){
+          log.push({t:a.start,k:'drop',msg:`动作 <b>${meta.cn}</b>(P${pr}) 优先级低于进行中的 <b>${ACTIONS[prev.label]?.cn||prev.label}</b>(P${prevPr})，丢弃`});
+          actOut.push({...a,start,dur,dropped:true,priority:pr}); continue;
+        } else if(cfg.queue.on){
+          log.push({t:a.start,k:'queue',msg:`动作 <b>${meta.cn}</b> 排队至 ${(prevEnd/1000).toFixed(2)}s（无覆盖策略，先进先出）`});
+          start = prevEnd;
+        }
+      }
+    }
+    // 同类动作互斥（如点头 vs 摇头）
+    if(cfg.mutex.on && actOut.length){
+      const prev=actOut[actOut.length-1];
+      if(isMutex(prev.label,a.label) && start<prev.start+prev.dur){
+        log.push({t:a.start,k:'mutex',msg:`动作 <b>${ACTIONS[prev.label]?.cn||prev.label}</b> 与 <b>${meta.cn}</b> 互斥，后者裁剪`});
+        start = prev.start+prev.dur;
+      }
+    }
+    // 表情-动作互斥（动作改 none，不动表情）
+    const finalA = applyExpActMutex({...a,start,dur,priority:pr}, expOut);
+    actOut.push(finalA);
+  }
+
+  if(log.length===0) log.push({t:0,k:'pass',msg:'passthrough：无策略生效，标签原样透传'});
+  return {exp:expOut, act:actOut, log};
+}
+function isMutex(a,b){ return MUTEX.some(p=>(p[0]===a&&p[1]===b)||(p[1]===a&&p[0]===b)); }
+
+/* ============================================================
+   示例数据（帧格式）
+   每帧：{action, expression, audio: 'xxx.wav' 或 静音时长ms}
+   可选 priority（动作用）、dur_ms（当 audio 为字符串时，wav 时长估算）
+   ============================================================ */
+const SAMPLES = {
+  // 示例0：表情高频抖动 —— 专门测【最短保持】。多个表情在极短时间内接连到达(每 400ms 一个)，
+  //   关最短保持(B) → 表情疯狂闪切、很不自然；开最短保持(A) → 每个表情被拉/排到 ≥2.5s，平稳自然。
+  //   这是最能看出"最短保持"效果的用例。
+  flicker:[
+    {action:'none', expression:'focused_calm',  audio:'f1.wav', dur_ms:400},
+    {action:'none', expression:'smile_teeth',   audio:'f2.wav', dur_ms:400},
+    {action:'none', expression:'doubt',         audio:'f3.wav', dur_ms:400},
+    {action:'none', expression:'big_laugh',     audio:'f4.wav', dur_ms:400},
+    {action:'none', expression:'thinking',      audio:'f5.wav', dur_ms:400},
+    {action:'none', expression:'anxious_worry', audio:'f6.wav', dur_ms:400},
+    {action:'none', expression:'serious',       audio:'f7.wav', dur_ms:400},
+    {action:'none', expression:'smile_teeth',   audio:'f8.wav', dur_ms:400},
+    {action:'none', expression:'focused_calm',  audio:2000},   // 静音收尾
+  ],
+  // 示例1：表情序列 —— 每段时长 ≥ 该表情的 min_hold（见 expression_meta.txt），保证引擎能切换并保持住
+  expr:[
+    {action:'none',         expression:'focused_calm',  audio:'turn1.wav', dur_ms:2000},  // min_hold 1000
+    {action:'nod',          expression:'smile_teeth',   audio:'turn2.wav', dur_ms:2500},  // min_hold 2000
+    {action:'none',         expression:'big_laugh',     audio:'turn3.wav', dur_ms:2500},  // min_hold 2000
+    {action:'chin_rest',    expression:'thinking',      audio:'turn4.wav', dur_ms:2500},  // min_hold 2000
+    {action:'none',         expression:'doubt',         audio:'turn5.wav', dur_ms:2500},  // min_hold 2000
+    {action:'strong_gesture',expression:'serious',      audio:'turn6.wav', dur_ms:3500},  // min_hold 3000
+    {action:'none',         expression:'anxious_worry', audio:'turn7.wav', dur_ms:3500},  // min_hold 3000
+    {action:'none',         expression:'focused_calm',  audio:2000},   // 静音 2s 收尾
+  ],
+  // 示例2：动作优先级竞争 —— 表情用平静，动作各段时长充足
+  act:[
+    {action:'chin_rest',    expression:'focused_calm',  audio:'q1.wav', dur_ms:2000, priority:4},
+    {action:'nod',          expression:'focused_calm',  audio:'q2.wav', dur_ms:2000, priority:2},
+    {action:'wave',         expression:'focused_calm',  audio:'q3.wav', dur_ms:2000, priority:1},
+    {action:'strong_gesture',expression:'serious',      audio:'q4.wav', dur_ms:3500, priority:4},
+    {action:'none',         expression:'focused_calm',  audio:1500},
+    {action:'thumbs_up',    expression:'approval',      audio:'q5.wav', dur_ms:2000, priority:1},  // approval min_hold 1500
+  ],
+  // 示例3：混合场景（语音+静音交替），各表情段满足 min_hold
+  mix:[
+    {action:'nod',          expression:'focused_calm',  audio:'s1.wav', dur_ms:2000},
+    {action:'wave',         expression:'smile_teeth',   audio:'s2.wav', dur_ms:2500},
+    {action:'lean_forward', expression:'big_laugh',     audio:'s3.wav', dur_ms:2500, priority:4},
+    {action:'none',         expression:'focused_calm',  audio:1500},
+    {action:'chin_rest',    expression:'thinking',      audio:'s4.wav', dur_ms:2500},
+    {action:'shrug',        expression:'helpless',      audio:'s5.wav', dur_ms:3000},  // 无奈 min_hold 2500
+    {action:'none',         expression:'focused_calm',  audio:2500},   // 长静音，触发队列重置
+    {action:'thumbs_up',    expression:'approval',      audio:'s6.wav', dur_ms:2000, priority:1},
+  ],
+};
+// 帧格式 → 内部事件（供策略引擎使用）
+function framesForSample(k){ return framesToEvents(SAMPLES[k]); }
+function loadSample(k){
+  document.getElementById('inputJson').value = JSON.stringify(SAMPLES[k],null,2);
+}
+/* 内部事件 getter，用于 runExperiment */
+function getInputEvents(){
+  const raw = JSON.parse(document.getElementById('inputJson').value);
+  // 判断是帧格式还是旧事件格式
+  if(raw.length && raw[0].hasOwnProperty('expression') && raw[0].hasOwnProperty('action')){
+    return framesToEvents(raw);
+  }
+  return raw; // 兼容旧事件格式
+}
+
+/* ============================================================
+   渲染标签库 chips + 策略配置面板
+   ============================================================ */
+function renderLibs(){
+  const el = document.getElementById('expLib');
+  el.innerHTML = Object.entries(EXPRESSIONS).map(([k,v])=>`<span class="lchip exp">${v.emoji} ${v.cn} · ${k}${v.alias?` <span style="color:var(--txt-faint)">→${v.alias}</span>`:''}</span>`).join('');
+  document.getElementById('actLib').innerHTML =
+    Object.entries(ACTIONS).map(([k,v])=>`<span class="lchip act">${v.cn} · P${v.priority}</span>`).join('');
+  // 互斥展示：同类动作互斥 + 表情-动作互斥规则
+  const mutexSame = MUTEX.map(p=>`<span class="lchip">${labelCn(p[0])} ✕ ${labelCn(p[1])}</span>`).join('');
+  const mutexExpAct = MUTEX_EXP_ACT.map(r=>{
+    const exps = r.exps.map(e=>EXPRESSIONS[e]?.emoji||e).join('');
+    const acts = r.acts.map(a=>ACTIONS[a]?.cn||a).join('、');
+    return `<span class="lchip" style="flex-direction:column;align-items:flex-start;height:auto;padding:6px 10px"><span style="color:var(--txt)">${exps}</span><span style="font-size:10px;color:var(--txt-faint);margin-top:2px">禁配：${acts}</span></span>`;
+  }).join('');
+  document.getElementById('mutexLib').innerHTML = mutexSame + mutexExpAct;
+}
+function labelCn(l){ return EXPRESSIONS[l]?.cn || ACTIONS[l]?.cn || l; }
+
+function renderCfg(){
+  document.querySelectorAll('.cfg').forEach(box=>{
+    const g = box.dataset.group;
+    box.innerHTML = STRAT_META.map(m=>{
+      const c = CFG[g][m.key];
+      let body='';
+      if(m.hasRange){
+        body = `<div class="cfg-body">
+          <label>${m.name.includes('保持')?'保持时长':m.name}
+            <input type="range" min="${m.min}" max="${m.max}" step="${m.step}" value="${c[m.path]}"
+              oninput="setParam('${g}','${m.key}','${m.path}',this.value)">
+          </label><span class="val" id="val-${g}-${m.key}">${(c[m.path]/1000).toFixed(2)}s</span>
+        </div>`;
+      }
+      return `<div class="cfg-item ${c.on?'on':''}" id="ci-${g}-${m.key}">
+        <div class="cfg-top">
+          <div class="name">${m.name}<small>${m.desc}</small></div>
+          <label class="sw"><input type="checkbox" ${c.on?'checked':''} onchange="toggleStrat('${g}','${m.key}',this.checked)"><span></span></label>
+        </div>${body}
+      </div>`;
+    }).join('');
+  });
+}
+function toggleStrat(g,key,on){ CFG[g][key].on=on; document.getElementById(`ci-${g}-${key}`).classList.toggle('on',on); }
+function setParam(g,key,path,v){ CFG[g][key][path]=+v; document.getElementById(`val-${g}-${key}`).textContent=(v/1000).toFixed(2)+'s'; }
+
+/* ============================================================
+   运行 & 时间线绘制
+   ============================================================ */
+let RESULT = {A:null,B:null}, TOTAL=0;
+let CASES = [];        // {id, name, events, verdict:{v,note}|null}
+let CUR = -1;          // 当前选中用例下标
+const PX = 0.05; // px per ms → 50px per 1000ms
+
+/* ---------- 用例集管理 ---------- */
+function addCase(name, events){
+  CASES.push({id:'c'+(Date.now()%100000)+'-'+CASES.length, name, events, verdict:null});
+}
+function renderCaseList(){
+  const box=document.getElementById('caseList');
+  if(!CASES.length){ box.innerHTML='<div class="cl-empty">暂无用例，导入或载入示例后显示在这里</div>';
+    document.getElementById('caseNav').style.display='none'; return; }
+  const vmap={G:['v-good','G'],S:['v-same','S'],B:['v-bad','B']};
+  box.innerHTML = CASES.map((c,i)=>{
+    const v=c.verdict? `<span class="ci-v ${vmap[c.verdict.v][0]}">${vmap[c.verdict.v][1]}</span>` : `<span class="ci-v" style="color:var(--txt-faint)">·</span>`;
+    return `<div class="cl-item ${i===CUR?'active':''}" onclick="selectCase(${i})">
+      <span class="ci-idx">#${i+1}</span>
+      <span class="ci-name">${escapeHtml(c.name)}</span>
+      <span class="ci-meta">${c.events.length} ev</span>
+      ${v}
+      <span class="ci-del" onclick="event.stopPropagation();delCase(${i})">✕</span>
+    </div>`;
+  }).join('');
+  updateCaseNav();
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function selectCase(i){
+  CUR=i;
+  document.getElementById('inputJson').value = JSON.stringify(CASES[i].events,null,2);
+  document.getElementById('curCaseTag').style.display='inline-block';
+  document.getElementById('curCaseTag').textContent = CASES[i].name;
+  renderCaseList();
+  runExperiment(true);
+}
+function delCase(i){ CASES.splice(i,1); if(CUR>=CASES.length)CUR=CASES.length-1; if(CUR<0){/*none*/} renderCaseList(); }
+function clearCases(){ CASES=[]; CUR=-1; renderCaseList(); }
+function saveEditorToCase(){
+  let ev; try{ ev=JSON.parse(document.getElementById('inputJson').value); }catch(e){ alert('JSON 解析失败：'+e.message); return; }
+  if(CUR>=0 && CASES[CUR]){ CASES[CUR].events=ev; }
+  else { addCase('手动用例 '+(CASES.length+1), ev); CUR=CASES.length-1; }
+  renderCaseList(); alert('已保存到用例集');
+}
+function addSamplesAsCases(){
+  addCase('示例·表情高频切换', deepCopy(SAMPLES.expr));
+  addCase('示例·动作优先级竞争', deepCopy(SAMPLES.act));
+  addCase('示例·混合场景', deepCopy(SAMPLES.mix));
+  if(CUR<0){ selectCase(0); } else renderCaseList();
+}
+function stepCase(d){ if(!CASES.length)return; let n=CUR+d; if(n<0)n=CASES.length-1; if(n>=CASES.length)n=0; selectCase(n); }
+function updateCaseNav(){
+  const nav=document.getElementById('caseNav');
+  if(CASES.length){ nav.style.display='flex';
+    document.getElementById('navRead').textContent = CUR>=0? `用例 ${CUR+1} / ${CASES.length}` : `— / ${CASES.length}`;
+  } else nav.style.display='none';
+}
+
+/* ---------- 文件导入（多文件 / JSON / CSV） ---------- */
+function setupDropzone(){
+  const dz=document.getElementById('dropzone'), fi=document.getElementById('fileInput');
+  dz.onclick=()=>fi.click();
+  fi.onchange=()=>{ handleFiles(fi.files); fi.value=''; };
+  ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag');}));
+  ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag');}));
+  dz.addEventListener('drop',e=>handleFiles(e.dataTransfer.files));
+}
+function handleFiles(files){
+  const arr=[...files]; let added=0, errs=[];
+  let pending=arr.length;
+  if(!pending) return;
+  arr.forEach(f=>{
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{
+        const n = f.name.toLowerCase().endsWith('.csv')
+          ? importCSV(rd.result, f.name)
+          : importJSON(rd.result, f.name);
+        added+=n;
+      }catch(err){ errs.push(f.name+': '+err.message); }
+      if(--pending===0) finishImport(added, errs);
+    };
+    rd.readAsText(f);
+  });
+}
+function finishImport(added, errs){
+  renderCaseList();
+  if(CUR<0 && CASES.length){ selectCase(0); }
+  let msg=`导入完成：新增 ${added} 条用例，共 ${CASES.length} 条`;
+  if(errs.length) msg+='\n\n失败：\n'+errs.join('\n');
+  alert(msg);
+}
+function importJSON(text, fname){
+  const data=JSON.parse(text);
+  // 形式1：事件数组 → 单用例；形式2：[{name,events}] 多用例；形式3：{name,events}
+  if(Array.isArray(data) && data.length && data[0] && data[0].events){
+    data.forEach((c,i)=>addCase(c.name||`${fname}#${i+1}`, c.events));
+    return data.length;
+  }
+  if(!Array.isArray(data) && data.events){ addCase(data.name||fname, data.events); return 1; }
+  if(Array.isArray(data)){ addCase(stripExt(fname), data); return 1; }
+  throw new Error('无法识别的 JSON 结构');
+}
+function importCSV(text, fname){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length) throw new Error('空文件');
+  const header=splitCSV(lines[0]).map(h=>h.trim().toLowerCase());
+  const idx=k=>header.indexOf(k);
+  const need=['type','label','start','dur'];
+  need.forEach(k=>{ if(idx(k)<0) throw new Error('缺少列 '+k); });
+  const groups={};
+  for(let i=1;i<lines.length;i++){
+    const c=splitCSV(lines[i]); if(c.length<4)continue;
+    const cid = idx('case_id')>=0 ? (c[idx('case_id')]||'default').trim() : stripExt(fname);
+    (groups[cid]=groups[cid]||[]).push({
+      type:c[idx('type')].trim(), label:c[idx('label')].trim(),
+      start:+c[idx('start')], dur:+c[idx('dur')],
+      ...(idx('priority')>=0 && c[idx('priority')]!==''? {priority:+c[idx('priority')]}:{})
+    });
+  }
+  const keys=Object.keys(groups);
+  keys.forEach(k=>addCase(keys.length>1? `${stripExt(fname)}·${k}`:stripExt(fname), groups[k]));
+  return keys.length;
+}
+function splitCSV(line){ const out=[];let cur='',q=false;
+  for(let i=0;i<line.length;i++){const ch=line[i];
+    if(q){ if(ch==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
+    else { if(ch==='"')q=true; else if(ch===',')  {out.push(cur);cur='';} else cur+=ch; }
+  } out.push(cur); return out; }
+function stripExt(n){ return n.replace(/\.[^.]+$/,''); }
+
+function downloadTemplate(kind){
+  let content, name, type;
+  if(kind==='json'){
+    content=JSON.stringify([
+      {name:'用例A', events:SAMPLES.expr},
+      {name:'用例B', events:SAMPLES.act}
+    ],null,2);
+    name='label-cases-template.json'; type='application/json';
+  } else {
+    const rows=[['case_id','type','label','start','dur','priority']];
+    SAMPLES.mix.forEach(e=>rows.push(['case1',e.type,e.label,e.start,e.dur,e.priority??'']));
+    content='\uFEFF'+rows.map(r=>r.join(',')).join('\n'); name='label-cases-template.csv'; type='text/csv';
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name; a.click();
+}
+
+/* ---------- 运行 ---------- */
+let INPUT_WINDOWS = [];  // 固定时间窗（来自输入帧），A/B 共用，保证两个视频等长
+function buildWindows(raw){
+  const wins = [];
+  if(raw.length && raw[0].hasOwnProperty('expression') && raw[0].hasOwnProperty('action')){
+    // 帧格式
+    let t = 0;
+    for(const f of raw){
+      const dur = typeof f.audio==='number' ? f.audio : (f.dur_ms ?? 1500);
+      wins.push({ start:t, dur, isVoice: typeof f.audio!=='number' });
+      t += dur;
+    }
+  } else {
+    // 旧事件格式：按唯一 start 分窗
+    const pts = [...new Set(raw.map(e=>e.start))].sort((a,b)=>a-b);
+    for(let i=0;i<pts.length;i++){
+      const start = pts[i];
+      const end = i+1<pts.length ? pts[i+1] : start + (raw.find(e=>e.start===start)?.dur || 1000);
+      wins.push({ start, dur: end-start, isVoice: true });
+    }
+  }
+  return wins;
+}
+function runExperiment(silent){
+  let events, rawParsed;
+  try{
+    rawParsed = JSON.parse(document.getElementById('inputJson').value);
+    events = (rawParsed.length && rawParsed[0].hasOwnProperty('expression') && rawParsed[0].hasOwnProperty('action'))
+      ? framesToEvents(rawParsed) : rawParsed;
+  } catch(e){ alert('输入 JSON 解析失败：'+e.message); return false; }
+  if(!Array.isArray(events)||!events.length){ if(!silent)alert('请载入或填写标签序列'); return false; }
+  INPUT_WINDOWS = buildWindows(rawParsed);
+
+  const name = (CUR>=0 && CASES[CUR])? CASES[CUR].name : `${events.length} 事件 · case#${hashCase(events)}`;
+  document.getElementById('curCaseName').textContent = name;
+  // 恢复该用例已存的 GSB
+  const saved = (CUR>=0 && CASES[CUR])? CASES[CUR].verdict : null;
+  curV = saved? saved.v : null;
+  document.getElementById('gsbNote').value = saved? saved.note : '';
+  document.querySelectorAll('.gsb-btn').forEach(b=>b.classList.toggle('sel', saved && b.dataset.v===saved.v));
+
+  RESULT.A = runStrategy(deepCopy(events), CFG.A);
+  RESULT.B = runStrategy(deepCopy(events), CFG.B);
+  TOTAL = Math.max(endOf(RESULT.A), endOf(RESULT.B), maxRaw(events))+400;
+
+  drawTimeline('tlA', RESULT.A); drawTimeline('tlB', RESULT.B);
+  drawLog('logA', RESULT.A.log); drawLog('logB', RESULT.B.log);
+
+  document.getElementById('scrub').max = TOTAL;
+  seek(0); stopPlay();
+  document.getElementById('stageA').querySelector('.noimg').style.display='none';
+  document.getElementById('stageB').querySelector('.noimg').style.display='none';
+  updateR2dPreviews();
+  // 注意：这里只跑策略+画时间线+emoji预览，不自动提交渲染。
+  // 渲染很慢(单条十几分钟)，改为由用户显式点"🎬 生成 A/B 对比视频"按钮触发。
+  return true;
+}
+
+/* 显式提交 A/B 渲染（用户点"生成对比视频"按钮时调用） */
+function submitBothRenders() {
+  if (!RESULT.A || !RESULT.B) { alert('请先点"运行策略"生成时间线'); return; }
+  const host = document.getElementById('r2dHost').value.trim();
+  if (!host) { alert('请先填写 Render2D 服务地址'); return; }
+  CHAIN_CANCELLED = false;   // 重置"停止"标记
+  dlog('🎬 用户点击"生成 A/B 对比视频"，开始提交 A（A 完成后自动接力 B）');
+  submitRender('A');   // A 完成后由 pollRender 自动接力 B
+}
+
+/* ---------- 批量运行全部用例 ---------- */
+function runBatch(){
+  if(!CASES.length){ alert('请先导入或载入用例'); return; }
+  let done=0;
+  CASES.forEach(c=>{
+    const rA=runStrategy(deepCopy(c.events),CFG.A);
+    const rB=runStrategy(deepCopy(c.events),CFG.B);
+    c._auto={ // 附带自动指标，辅助判断
+      aExpSwitch:rA.exp.length, bExpSwitch:rB.exp.length,
+      aDrop:rA.act.filter(x=>x.dropped).length, bDrop:rB.act.filter(x=>x.dropped).length
+    };
+    done++;
+  });
+  if(CUR<0) selectCase(0); else selectCase(CUR);
+  renderAutoStats();
+  alert(`已批量运行 ${done} 条用例。逐条切换用例（上一条/下一条）进行 GSB 打标，或查看下方自动指标概览。`);
+}
+function renderAutoStats(){
+  // 在结果区展示批量自动指标概览
+  renderResults();
+}
+
+function endOf(r){ return Math.max(...r.exp.map(e=>e.start+e.dur), ...r.act.map(e=>e.start+e.dur),0); }
+function maxRaw(ev){ return Math.max(...ev.map(e=>e.start+e.dur),0); }
+function deepCopy(o){ return JSON.parse(JSON.stringify(o)); }
+function hashCase(ev){ return Math.abs(JSON.stringify(ev).split('').reduce((a,c)=>((a<<5)-a+c.charCodeAt(0))|0,0))%9999; }
+
+function drawTimeline(id, r){
+  const box = document.getElementById(id);
+  const width = TOTAL*PX;
+  let ruler = '<div class="ruler" style="width:'+width+'px">';
+  for(let t=0;t<=TOTAL;t+=1000){ ruler += `<span class="tick" style="left:${t*PX}px">${(t/1000).toFixed(0)}s</span>`; }
+  ruler += '</div>';
+
+  const expSeg = r.exp.map(e=>{
+    const m=EXPRESSIONS[e.label];
+    return `<div class="seg exp ${e.dur<=0?'dropped':''}" style="left:${e.start*PX}px;width:${Math.max(e.dur*PX,14)}px"
+      title="表情 ${m.cn} | ${(e.start/1000).toFixed(2)}s → ${((e.start+e.dur)/1000).toFixed(2)}s${e.held?' | 已拉伸至最短保持':''}">
+      ${e.held?'<span class="q"></span>':''}${m.cn}</div>`;
+  }).join('');
+  const actSeg = r.act.map(e=>{
+    const m=ACTIONS[e.label];
+    if(e.dropped) return `<div class="seg act dropped" style="left:${e.start*PX}px;width:${Math.max((e.dur||300)*PX,26)}px"
+        title="动作 ${m.cn} 被丢弃/覆盖">${m.cn}✕</div>`;
+    return `<div class="seg act" style="left:${e.start*PX}px;width:${Math.max(e.dur*PX,20)}px"
+      title="动作 ${m.cn} P${e.priority} | ${(e.start/1000).toFixed(2)}s → ${((e.start+e.dur)/1000).toFixed(2)}s">${m.cn}·P${e.priority}</div>`;
+  }).join('');
+
+  box.innerHTML = ruler +
+    `<div class="track"><div class="track-label">EXPRESSION</div><div class="track-lane" style="width:${width}px">${expSeg}</div></div>` +
+    `<div class="track"><div class="track-label">ACTION</div><div class="track-lane" style="width:${width}px">${actSeg}</div></div>`;
+}
+function drawLog(id, log){
+  document.getElementById(id).innerHTML = log.map(l=>`
+    <div class="log-item">
+      <span class="t">${(l.t/1000).toFixed(2)}s</span>
+      <span class="k k-${l.k}">${l.k}</span>
+      <span class="msg">${l.msg}</span>
+    </div>`).join('');
+}
+
+/* ============================================================
+   播放：按时间点决定当前表情图 + 当前动作
+   ============================================================ */
+let playing=false, rafId=null, T=0, lastTs=0;
+function activeExp(r,t){ let cur=null; for(const e of r.exp){ if(t>=e.start && t<e.start+e.dur) cur=e; } return cur; }
+function activeActs(r,t){ return r.act.filter(a=>!a.dropped && t>=a.start && t<a.start+a.dur); }
+
+function paintStage(side, r, t){
+  const stage=document.getElementById('stage'+side);
+  const e=activeExp(r,t);
+  // expression: 用 emoji + 中文显示，不依赖图片
+  const label = e ? e.label : 'focused_calm';
+  const expMeta = EXPRESSIONS[label] || {cn: label, emoji: '😐'};
+  // 如果是复用表情，取别名对应的表情
+  const displayMeta = expMeta.alias ? (EXPRESSIONS[expMeta.alias] || expMeta) : expMeta;
+  let emojiEl = stage.querySelector('.stage-emoji');
+  if (!emojiEl) {
+    emojiEl = document.createElement('div');
+    emojiEl.className = 'stage-emoji';
+    emojiEl.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;font-size:72px;pointer-events:none';
+    stage.appendChild(emojiEl);
+  }
+  emojiEl.textContent = expMeta.emoji || displayMeta.emoji || '😐';
+  document.getElementById('nowExp'+side).textContent = e ? `${expMeta.emoji} ${expMeta.cn}` : '（无表情）';
+  // actions
+  const acts=activeActs(r,t);
+  document.getElementById('act'+side).innerHTML = acts.map(a=>`<span class="act-badge">${ACTIONS[a.label]?.cn||a.label}</span>`).join('');
+  document.getElementById('stateBadge'+side).textContent = acts.length? acts.length+' 动作':'待机';
+}
+function seek(t){
+  T=Math.max(0,Math.min(t,TOTAL));
+  if(RESULT.A) paintStage('A',RESULT.A,T);
+  if(RESULT.B) paintStage('B',RESULT.B,T);
+  document.getElementById('scrub').value=T;
+  document.getElementById('timeRead').textContent=`${(T/1000).toFixed(2)}s / ${(TOTAL/1000).toFixed(2)}s`;
+}
+function onScrub(v){ stopPlay(); seek(+v); }
+function loop(ts){
+  if(!lastTs) lastTs=ts;
+  const dt=ts-lastTs; lastTs=ts;
+  T+=dt;
+  if(T>=TOTAL){ seek(TOTAL); stopPlay(); return; }
+  seek(T);
+  rafId=requestAnimationFrame(loop);
+}
+function togglePlay(){ if(!RESULT.A){alert('请先运行实验');return;} playing?stopPlay():startPlay(); }
+function startPlay(){ if(T>=TOTAL) T=0; playing=true; lastTs=0; document.getElementById('playBtn').textContent='❚❚'; rafId=requestAnimationFrame(loop); }
+function stopPlay(){ playing=false; cancelAnimationFrame(rafId); document.getElementById('playBtn').textContent='▶'; }
+
+/* ============================================================
+   GSB 评测（结论绑定到用例）
+   ============================================================ */
+let curV=null;
+function pickGSB(v){ curV=v; document.querySelectorAll('.gsb-btn').forEach(b=>b.classList.toggle('sel',b.dataset.v===v)); }
+function cfgSummary(g){
+  const c=CFG[g]; const on=[];
+  if(c.queue.on)on.push('排队');
+  if(c.minHold.on)on.push('最短保持'+(c.minHold.ms/1000).toFixed(1)+'s');
+  if(c.override.on)on.push('优先级覆盖');
+  if(c.mutex.on)on.push('互斥');
+  return on.length? on.join('+') : 'passthrough';
+}
+function saveVerdict(){
+  if(!RESULT.A){alert('请先运行用例');return;}
+  if(!curV){alert('请先选择 GSB 结论');return;}
+  const note=document.getElementById('gsbNote').value.trim();
+  if(CUR>=0 && CASES[CUR]){
+    CASES[CUR].verdict={v:curV, note};
+  } else {
+    // 无用例集时，即时建一条用例保存
+    let ev; try{ev=JSON.parse(document.getElementById('inputJson').value);}catch(e){ev=[];}
+    addCase('临时用例 '+(CASES.length+1), ev);
+    CUR=CASES.length-1; CASES[CUR].verdict={v:curV,note};
+  }
+  renderCaseList();
+  renderResults();
+  // 自动跳到下一条未评测用例
+  const next=CASES.findIndex((c,i)=>i>CUR && !c.verdict);
+  if(next>=0) selectCase(next);
+}
+function renderResults(){
+  const rated=CASES.filter(c=>c.verdict);
+  const tb=document.querySelector('#resTable tbody');
+  const vmap={G:['v-good','Good'],S:['v-same','Same'],B:['v-bad','Bad']};
+  tb.innerHTML=CASES.map(c=>{
+    const auto=c._auto? ` <span style="color:var(--txt-faint)">｜表情段A/B=${c._auto.aExpSwitch}/${c._auto.bExpSwitch} 丢弃A/B=${c._auto.aDrop}/${c._auto.bDrop}</span>`:'';
+    const v=c.verdict? `<span class="verdict ${vmap[c.verdict.v][0]}">${vmap[c.verdict.v][1]}</span>` : '<span style="color:var(--txt-faint)">未评</span>';
+    return `<tr>
+      <td><b>${escapeHtml(c.name)}</b>${auto}</td><td>${cfgSummary('A')}</td><td>${cfgSummary('B')}</td>
+      <td>${v}</td><td>${c.verdict?escapeHtml(c.verdict.note||'—'):'—'}</td></tr>`;
+  }).join('');
+  document.getElementById('resTable').style.display= CASES.length?'table':'none';
+  const g=rated.filter(v=>v.verdict.v==='G').length, s=rated.filter(v=>v.verdict.v==='S').length, b=rated.filter(v=>v.verdict.v==='B').length;
+  const tot=rated.length||1;
+  const sr=document.getElementById('statRow');
+  sr.style.display= CASES.length?'flex':'none';
+  sr.innerHTML=`
+    <div class="stat"><div class="n" style="color:var(--accent)">${g}</div><div class="l">Good（A更优） ${(g/tot*100).toFixed(0)}%</div></div>
+    <div class="stat"><div class="n" style="color:var(--amber)">${s}</div><div class="l">Same 无差异</div></div>
+    <div class="stat"><div class="n" style="color:var(--red)">${b}</div><div class="l">Bad（A更差）</div></div>
+    <div class="stat"><div class="n">${(((g-b)/tot)*100).toFixed(0)}%</div><div class="l">净收益 (G−B)/N · 已评 ${rated.length}/${CASES.length}</div></div>`;
+}
+function exportCSV(){
+  const rated=CASES.filter(c=>c.verdict);
+  if(!rated.length){alert('暂无评测结论');return;}
+  const head=['用例','A策略','B策略','GSB','备注','表情段A','表情段B','动作丢弃A','动作丢弃B'];
+  const rows=rated.map(c=>[c.name,cfgSummary('A'),cfgSummary('B'),{G:'Good',S:'Same',B:'Bad'}[c.verdict.v],
+    (c.verdict.note||''), c._auto?.aExpSwitch??'', c._auto?.bExpSwitch??'', c._auto?.aDrop??'', c._auto?.bDrop??'']);
+  const csv='\uFEFF'+[head,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='strategy-gsb-'+Date.now()+'.csv'; a.click();
+}
+
+/* ============================================================
+   Render2D 对接
+   策略引擎输出 → case_json → POST /api/render → 轮询 → 展示视频
+   ============================================================ */
+
+/* ============================================================
+   诊断日志：记录提交/响应/引擎 run.log 摘要，便于定位问题
+   ============================================================ */
+let DIAG_LINES = [];
+function dlog(msg) {
+  const t = new Date().toLocaleTimeString();
+  DIAG_LINES.push(`[${t}] ${msg}`);
+  if (DIAG_LINES.length > 500) DIAG_LINES = DIAG_LINES.slice(-500);
+  const el = document.getElementById('diagPanel');
+  if (el) { el.textContent = DIAG_LINES.join('\n'); el.scrollTop = el.scrollHeight; }
+}
+function clearDiag() { DIAG_LINES = []; const el = document.getElementById('diagPanel'); if (el) el.textContent = '（已清空）'; }
+function copyDiag() { navigator.clipboard?.writeText(DIAG_LINES.join('\n')); dlog('（已复制到剪贴板）'); }
+function downloadDiag() {
+  const blob = new Blob([DIAG_LINES.join('\n')], { type: 'text/plain' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'strategy-lab-diag-' + Date.now() + '.txt'; a.click();
+}
+
+/* 抓取并解析引擎 run.log 的关键行，输出摘要到诊断面板 */
+async function fetchAndSummarizeLog(g, host, jobId) {
+  try {
+    const res = await fetch(host + '/api/render/' + jobId + '/download/run.log');
+    if (!res.ok) { dlog(`[${g}] run.log 拉取失败 HTTP ${res.status}`); return; }
+    const text = await res.text();
+    const lines = text.split(/\r?\n/);
+
+    // 关键警告
+    const warns = lines.filter(l => /WARNING|not found|no valid entries|invalid action/.test(l));
+    // 表情切换序列
+    const switches = lines.filter(l => l.includes('ExpressionDecider] switch'))
+      .map(l => l.replace(/.*switch:\s*/, '').trim());
+    // 每段实际渲染的表情（batch expression=）
+    const batchExps = [];
+    lines.forEach(l => {
+      const m = l.match(/batch act_idx=(\d+),\s*frame_range=\[(\d+),(\d+)\).*expression=([^,]+)/);
+      if (m) batchExps.push({ idx: +m[1], f0: +m[2], f1: +m[3], exp: m[4].trim() });
+    });
+    // 把连续相同表情合并成"表情 × 帧数"
+    const merged = [];
+    for (const b of batchExps) {
+      const last = merged[merged.length - 1];
+      if (last && last.exp === b.exp) last.f1 = b.f1;
+      else merged.push({ exp: b.exp, f0: b.f0, f1: b.f1 });
+    }
+    const FPS = 25;
+    const expTimeline = merged.map(m =>
+      `${m.exp} [${(m.f0 / FPS).toFixed(1)}s→${(m.f1 / FPS).toFixed(1)}s, ${((m.f1 - m.f0) / FPS).toFixed(1)}s]`);
+    // 无效动作统计
+    const invalidActs = {};
+    lines.forEach(l => { const m = l.match(/invalid action label:\s*'([^']+)'/); if (m) invalidActs[m[1]] = (invalidActs[m[1]] || 0) + 1; });
+
+    dlog(`──────── [${g}] 引擎 run.log 摘要 ────────`);
+    dlog(`[${g}] 关键警告(${warns.length}条)：` + (warns.length ? '\n  ' + [...new Set(warns.map(w => w.replace(/^.*?\]\s*/, '').slice(0, 160)))].slice(0, 8).join('\n  ') : '无'));
+    dlog(`[${g}] ExpressionDecider 切换序列(${switches.length})：\n  ` + (switches.join('\n  ') || '（无切换）'));
+    dlog(`[${g}] 实际渲染表情时间线：\n  ` + (expTimeline.join('\n  ') || '（无）'));
+    if (Object.keys(invalidActs).length) dlog(`[${g}] 无效动作(被降级)：` + JSON.stringify(invalidActs));
+    dlog(`──────── [${g}] 摘要结束 ────────`);
+  } catch (e) {
+    dlog(`[${g}] run.log 解析异常：${e.message}`);
+  }
+}
+
+/* 把策略处理后的表情/动作序列打成一行文字摘要（我们发出去的） */
+function summarizeIntent(g, result, cj) {
+  const exps = result.exp.filter(e => e.dur > 0).sort((a, b) => a.start - b.start)
+    .map(e => `${EXPRESSIONS[e.label]?.cn || e.label}(${(e.dur / 1000).toFixed(1)}s)`);
+  dlog(`[${g}] 策略处理后表情序列(我们发的)：\n  ` + exps.join(' → '));
+  dlog(`[${g}] case_json 段数=${cj.phases.length}，首段=${cj.phases[0].type}/${cj.phases[0].action}/${cj.phases[0].duration_sec || ''}`);
+}
+
+/* 把策略引擎处理后的序列转成 Render2D case_json。
+   segAudioNames（数组，与表情段一一对应）：
+     - 提供时 → 每个表情段用 audio 段，引用对应的音频切片（说话+口型明显，且切片长度=策略时长 → 时间线对齐）
+     - 为空时 → 每段用 silence 段（静音待机，纯看表情/动作调度） */
+function strategyResultToCaseJson(result, caseName, segAudioNames) {
+  const exps = result.exp.filter(e => e.dur > 0).slice().sort((a, b) => a.start - b.start);
+  if (!exps.length) return null;
+  const acts = result.act.filter(a => !a.dropped && a.dur > 0);
+
+  const phases = [];
+  exps.forEach((e, i) => {
+    // 找与该表情段重叠的动作
+    let actKey = 'none';
+    for (const a of acts) {
+      if (a.start < e.start + e.dur && a.start + a.dur > e.start) { actKey = a.label; break; }
+    }
+    if (segAudioNames && segAudioNames[i]) {
+      phases.push({ type: 'audio', audio_file: segAudioNames[i], expression: expRenderLabel(e.label), action: actRenderCode(actKey) });
+    } else {
+      phases.push({ type: 'silence', duration_sec: parseFloat((e.dur / 1000).toFixed(3)), expression: expRenderLabel(e.label), action: actRenderCode(actKey) });
+    }
+  });
+
+  // 接口首包严格约束：phases[0] 必须是 silence 前导，action∈{default,"",listen_idle}，duration_sec≥1。
+  // 统一处理：若首段不满足，就在最前面补一段合规的 1s 静音待机（引擎需要从正常状态起手）。
+  const first = phases[0];
+  const firstOk = first && first.type === 'silence'
+    && ['default', '', 'listen_idle'].includes(first.action)
+    && (first.duration_sec || 0) >= 1;
+  if (!firstOk) {
+    phases.unshift({ type: 'silence', duration_sec: 1, expression: '专注平静', action: 'default' });
+  }
+
+  return { name: caseName || 'strategy-lab-export', phases };
+}
+
+/* 更新 case_json 预览面板（元素可能已移除，安全 no-op） */
+function updateR2dPreviews() {
+  ['A', 'B'].forEach(g => {
+    const r = RESULT[g];
+    if (!r) return;
+    const el = document.getElementById('r2dPreview' + g);
+    if (el) {
+      const cj = strategyResultToCaseJson(r, `strategy-${g}-${Date.now()}`, null);
+      el.textContent = cj ? JSON.stringify(cj, null, 2) : '（无有效输出）';
+    }
+  });
+}
+
+/* 音频文件名显示 */
+document.addEventListener('DOMContentLoaded', () => {
+  ['A', 'B'].forEach(g => {
+    document.getElementById('r2dAudio' + g).addEventListener('change', function () {
+      const nameEl = document.getElementById('r2dAudio' + g + 'Name');
+      if (nameEl) nameEl.textContent = this.files[0] ? this.files[0].name : '未选择';
+    });
+  });
+});
+
+/* 视频历史记录（最近5条，持久化到 localStorage） */
+let R2D_HISTORY = [];  // [{label, group, jobId, host, time}]
+const R2D_HISTORY_KEY = 'strategyLab.r2dHistory';
+function loadHistory() {
+  try { R2D_HISTORY = JSON.parse(localStorage.getItem(R2D_HISTORY_KEY) || '[]'); }
+  catch (_) { R2D_HISTORY = []; }
+  renderHistory();
+}
+function addHistory(group, caseName, host, jobId) {
+  R2D_HISTORY.unshift({ label: caseName, group, host, jobId, time: new Date().toLocaleString() });
+  if (R2D_HISTORY.length > 5) R2D_HISTORY.length = 5;
+  try { localStorage.setItem(R2D_HISTORY_KEY, JSON.stringify(R2D_HISTORY)); } catch (_) {}
+  renderHistory();
+}
+function clearHistory() {
+  R2D_HISTORY = [];
+  try { localStorage.removeItem(R2D_HISTORY_KEY); } catch (_) {}
+  renderHistory();
+}
+function renderHistory() {
+  const box = document.getElementById('r2dHistory');
+  const list = document.getElementById('r2dHistoryList');
+  if (!box || !list) return;
+  if (!R2D_HISTORY.length) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  list.innerHTML = R2D_HISTORY.map((h) => {
+    const base = h.host + '/api/render/' + h.jobId + '/download/';
+    const tag = h.group === 'A' ? '<span class="tag tag-a">A</span>' : '<span class="tag tag-b">B</span>';
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0c0e15;border:1px solid var(--line-soft);border-radius:8px;flex-wrap:wrap">
+      ${tag}
+      <span style="font-family:var(--mono);font-size:11px;color:var(--txt)">${escapeHtml(h.label)}</span>
+      <span style="font-family:var(--mono);font-size:10px;color:var(--txt-faint)">${h.time}</span>
+      <a href="${base}output.mp4" target="_blank" download class="btn ghost" style="font-size:11px;margin-left:auto">⤓ 视频</a>
+      <a href="${base}run.log" target="_blank" download class="btn ghost" style="font-size:11px">⤓ 日志</a>
+    </div>`;
+  }).join('');
+}
+
+/* 状态更新工具 */
+function setR2dStatus(g, state, msg) {
+  const dot = document.getElementById('r2dDot' + g);
+  dot.className = 'r2d-dot' + (state ? ' ' + state : '');
+  document.getElementById('r2dStatus' + g).textContent = msg;
+}
+
+/* 生成一个 1 秒静音 wav（16kHz 单声道），用于满足接口“必须有音频”的要求。
+   时间线本身全是 silence 段，不依赖这个音频内容。 */
+function makeSilentWav() {
+  const sampleRate = 16000, seconds = 1, numSamples = sampleRate * seconds;
+  const buffer = new ArrayBuffer(44 + numSamples * 2);
+  const view = new DataView(buffer);
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + numSamples * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);       // PCM
+  view.setUint16(22, 1, true);       // mono
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, numSamples * 2, true);
+  // 采样全为 0（静音），无需再写
+  return new File([buffer], 'silent.wav', { type: 'audio/wav' });
+}
+
+/* 把 Float32 采样编码成 16-bit PCM 单声道 wav File */
+function encodeWav(samples, sampleRate, name) {
+  const n = samples.length;
+  const buffer = new ArrayBuffer(44 + n * 2);
+  const view = new DataView(buffer);
+  const ws = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); view.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  ws(36, 'data'); view.setUint32(40, n * 2, true);
+  let off = 44;
+  for (let i = 0; i < n; i++) {
+    let s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true); off += 2;
+  }
+  return new File([buffer], name, { type: 'audio/wav' });
+}
+
+/* 把一个上传音频，按每段时长(ms)切成 N 个 wav 片段（不够长就循环复用）。
+   这样每个表情段都有"真实说话音频"且长度=策略时长 → 说话(表情/口型明显) + 时间线对齐 兼得。 */
+async function sliceAudioByDurations(file, durationsMs) {
+  const arrayBuf = await file.arrayBuffer();
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const audioBuf = await ctx.decodeAudioData(arrayBuf);
+  ctx.close && ctx.close();
+  const sr = audioBuf.sampleRate;
+  const ch = audioBuf.getChannelData(0);   // 取第一声道
+  const total = ch.length;
+  const clips = [];
+  let readPos = 0;
+  durationsMs.forEach((ms, i) => {
+    const nSamples = Math.max(1, Math.round(ms / 1000 * sr));
+    const out = new Float32Array(nSamples);
+    for (let k = 0; k < nSamples; k++) out[k] = ch[(readPos + k) % total];  // 不够长循环
+    readPos = (readPos + nSamples) % total;
+    clips.push(encodeWav(out, sr, `clip_${i}.wav`));
+  });
+  return clips;
+}
+
+/* 提交渲染任务（也可手动调用，runExperiment 后自动触发） */
+async function submitRender(g) {
+  const r = RESULT[g];
+  if (!r) { alert('请先运行实验'); return; }
+
+  const host = document.getElementById('r2dHost').value.trim().replace(/\/$/, '');
+  if (!host) return;
+  const debug = document.getElementById('r2dDebug').value;
+  // 音频：本组没传就借用另一组传的（一份音频 A/B 通用）；都没传才用自动静音
+  const other = g === 'A' ? 'B' : 'A';
+  const uploaded = document.getElementById('r2dAudio' + g).files[0]
+    || document.getElementById('r2dAudio' + other).files[0];
+
+  // 命名：用例名 + 策略摘要 + 组别
+  const caseName = ((CUR >= 0 && CASES[CUR]) ? CASES[CUR].name.replace(/\s+/g,'_') : 'case') +
+    '_' + cfgSummary(g).replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g,'') + '_' + g;
+
+  // 构建 case_json 与要上传的音频文件
+  let cj, uploadFiles, modeDesc;
+  const exps = r.exp.filter(e => e.dur > 0).slice().sort((a, b) => a.start - b.start);
+  if (uploaded) {
+    // 说话模式：把上传音频按每段策略时长切片 → 每段都有真实说话音频，且长度=策略时长
+    //   → 表情/口型明显 且 时间线对齐（不会被单段整段音频拉长）
+    try {
+      const durs = exps.map(e => e.dur);
+      const clips = await sliceAudioByDurations(uploaded, durs);   // File[] 名为 clip_0.wav...
+      const names = clips.map((_, i) => `clip_${i}.wav`);
+      cj = strategyResultToCaseJson(r, caseName, names);
+      uploadFiles = clips;
+      modeDesc = `说话模式(音频切片，共${clips.length}段，时间线对齐)`;
+    } catch (err) {
+      dlog(`[${g}] ⚠️ 音频切片失败(${err.message})，回退为静音模式`);
+      cj = strategyResultToCaseJson(r, caseName, null);
+      uploadFiles = [makeSilentWav()];
+      modeDesc = '静音模式(切片失败回退)';
+    }
+  } else {
+    // 静音模式：每段按策略时长的 silence，时间线严格对齐（表情偏淡）
+    cj = strategyResultToCaseJson(r, caseName, null);
+    uploadFiles = [makeSilentWav()];
+    modeDesc = '静音模式(无音频，时间线严格对齐)';
+  }
+  if (!cj) { alert('策略输出为空，无法生成 case_json'); return; }
+
+  dlog(`════════ [${g}] 提交渲染 ════════`);
+  dlog(`[${g}] 策略配置：${cfgSummary(g)}`);
+  dlog(`[${g}] 模式：${modeDesc}`);
+  summarizeIntent(g, r, cj);
+  dlog(`[${g}] case_json：\n` + JSON.stringify(cj, null, 2));
+
+  setR2dStatus(g, 'running', '提交中…');
+  document.getElementById('r2dLog' + g).style.display = 'none';
+  document.getElementById('r2dLinks' + g).style.display = 'none';
+  // 清掉旧视频，stage 上显示生成中
+  const stage = document.getElementById('stage' + g);
+  const oldVid = stage.querySelector('video');
+  if (oldVid) oldVid.remove();
+  const emojiEl = stage.querySelector('.stage-emoji');
+  if (emojiEl) emojiEl.style.display = 'none';   // 渲染期间隐藏 emoji 占位
+  const noimg = stage.querySelector('.noimg');
+  if (noimg) { noimg.style.display = 'grid'; noimg.textContent = '渲染中，请稍候…'; }
+
+  const fd = new FormData();
+  uploadFiles.forEach(f => fd.append('audios', f));
+  fd.append('case_json', JSON.stringify(cj));
+  fd.append('debug', debug);
+
+  let jobId;
+  try {
+    const res = await fetch(host + '/api/render', { method: 'POST', body: fd });
+    if (res.status === 429) {
+      const j = await res.json().catch(() => ({}));
+      setR2dStatus(g, '', '服务繁忙（已有任务运行）：' + (j.active_job || ''));
+      return;
+    }
+    if (!res.ok) {
+      // 读取服务端返回的具体错误信息（例如缺字段、case_json 不合法等）
+      let detail = '';
+      try {
+        const errJson = await res.clone().json();
+        detail = errJson.error || errJson.message || JSON.stringify(errJson);
+      } catch (_) {
+        try { detail = (await res.text()).slice(0, 300); } catch (_) {}
+      }
+      throw new Error('HTTP ' + res.status + '：' + (detail || res.statusText));
+    }
+    const j = await res.json();
+    jobId = j.job_id;
+    setR2dStatus(g, 'running', '任务已提交 · ' + jobId);
+    dlog(`[${g}] 提交成功 job_id=${jobId}`);
+    addHistory(g, caseName, host, jobId);
+  } catch (err) {
+    setR2dStatus(g, 'failed', '提交失败：' + err.message);
+    dlog(`[${g}] ❌ 提交失败：${err.message}`);
+    console.error('[Render2D] 提交失败', err, '\ncase_json=', JSON.stringify(cj));
+    return;
+  }
+
+  pollRender(g, host, jobId);
+}
+
+/* 轮询任务状态。渲染很慢(单条可达 20+ 分钟)，期间偶发网络抖动很正常，
+   因此对瞬时 fetch 失败要容错：连续失败超过阈值才判定放弃，避免一次抖动就中断长任务。 */
+let POLL_TIMERS = { A: null, B: null };   // 各组的轮询定时器，供"停止等待"清除
+let CHAIN_CANCELLED = false;              // 是否已取消 A→B 的自动接力
+function stopRender() {
+  ['A', 'B'].forEach(g => {
+    if (POLL_TIMERS[g]) { clearInterval(POLL_TIMERS[g]); POLL_TIMERS[g] = null; }
+  });
+  CHAIN_CANCELLED = true;
+  ['A', 'B'].forEach(g => {
+    const el = document.getElementById('r2dStatus' + g);
+    if (el && /提交中|排队|渲染中|重试/.test(el.textContent)) setR2dStatus(g, '', '已停止等待（服务器任务可能仍在跑，可用 job_id 稍后查看）');
+  });
+  dlog('⏹ 用户点了"停止等待"：已停止本地轮询、并取消 B 的自动提交。服务器上已提交的任务仍会自行跑完。');
+}
+async function pollRender(g, host, jobId) {
+  let failCount = 0;
+  const MAX_FAIL = 10;   // 连续失败 10 次(约 20s)才放弃
+  if (POLL_TIMERS[g]) clearInterval(POLL_TIMERS[g]);
+  const interval = setInterval(async () => {
+    try {
+      const res = await fetch(host + '/api/render/' + jobId, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const j = await res.json();
+      const state = j.status;
+      failCount = 0;   // 成功一次就清零
+
+      if (state === 'queued') {
+        setR2dStatus(g, 'running', '排队中… job_id: ' + jobId);
+      } else if (state === 'running') {
+        setR2dStatus(g, 'running', '渲染中(约需十几分钟)… job_id: ' + jobId);
+      } else if (state === 'done') {
+        clearInterval(interval); POLL_TIMERS[g] = null;
+        setR2dStatus(g, 'done', '渲染完成 · ' + jobId);
+        dlog(`[${g}] ✅ 渲染完成，抓取 run.log 分析…`);
+        showR2dResult(g, host, jobId);
+        fetchAndSummarizeLog(g, host, jobId);
+        // A 完成后自动触发 B（除非已被"停止等待"取消）
+        if (g === 'A' && !CHAIN_CANCELLED) {
+          const hostB = document.getElementById('r2dHost').value.trim();
+          if (hostB) submitRender('B');
+        }
+      } else if (state === 'failed') {
+        clearInterval(interval); POLL_TIMERS[g] = null;
+        setR2dStatus(g, 'failed', '渲染失败 · job_id: ' + jobId);
+        dlog(`[${g}] ❌ 渲染失败，抓取 run.log…`);
+        fetchR2dLog(g, host, jobId, 'run.log');
+        fetchAndSummarizeLog(g, host, jobId);
+      }
+    } catch (err) {
+      failCount++;
+      dlog(`[${g}] ⚠️ 查询状态第 ${failCount} 次失败(${err.message})，任务可能仍在渲染，继续重试…`);
+      setR2dStatus(g, 'running', `网络抖动，重试中(${failCount}/${MAX_FAIL})… job_id: ${jobId}`);
+      if (failCount >= MAX_FAIL) {
+        clearInterval(interval); POLL_TIMERS[g] = null;
+        setR2dStatus(g, 'failed', `轮询中断(连续${MAX_FAIL}次失败)。任务可能仍在服务器渲染，可在"最近记录"里用 job_id 稍后手动查看：${jobId}`);
+        dlog(`[${g}] ❌ 轮询中断，但服务器任务可能仍在跑。job_id=${jobId}，稍后可手动打开视频链接：${host}/api/render/${jobId}/download/output.mp4`);
+      }
+    }
+  }, 2000);
+  POLL_TIMERS[g] = interval;
+}
+
+/* 渲染完成后：视频直接注入 stage 并排播放 */
+function showR2dResult(g, host, jobId) {
+  const base = host + '/api/render/' + jobId + '/download/';
+  const stage = document.getElementById('stage' + g);
+  // 隐藏 emoji 占位与提示
+  const noimg = stage.querySelector('.noimg');
+  if (noimg) noimg.style.display = 'none';
+  const emoji = stage.querySelector('.stage-emoji');
+  if (emoji) emoji.style.display = 'none';
+  // 注入视频
+  let vid = stage.querySelector('video');
+  if (!vid) { vid = document.createElement('video'); stage.appendChild(vid); }
+  vid.controls = true;
+  vid.src = base + 'output.mp4';
+
+  // 下载链接
+  const linksEl = document.getElementById('r2dLinks' + g);
+  linksEl.style.display = 'flex';
+  linksEl.innerHTML = [
+    ['output.mp4', '⤓ 视频'],
+    ['run.log', '⤓ 运行日志'],
+    ['case.json', '⤓ case.json'],
+    ['render.conf', '⤓ 渲染配置'],
+  ].map(([f, label]) => `<a href="${base + f}" target="_blank" download class="btn ghost" style="font-size:11px">${label}</a>`).join('');
+}
+
+async function fetchR2dLog(g, host, jobId, filename) {
+  try {
+    const res = await fetch(host + '/api/render/' + jobId + '/download/' + filename);
+    if (!res.ok) return;
+    const text = await res.text();
+    const logEl = document.getElementById('r2dLog' + g);
+    logEl.style.display = 'block';
+    logEl.textContent = text.slice(-3000); // 只显示末尾 3000 字符
+  } catch (_) { /* ignore */ }
+}
+
+/* 下载 case_json */
+function downloadCaseJson(g) {
+  const r = RESULT[g];
+  if (!r) { alert('请先运行实验'); return; }
+  const cj = strategyResultToCaseJson(r, 'strategy-' + g);
+  if (!cj) { alert('策略输出为空'); return; }
+  const blob = new Blob([JSON.stringify(cj, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'strategy-' + g + '-case.json';
+  a.click();
+}
+
+/* init */
+renderLibs(); renderCfg(); setupDropzone(); loadSample('flicker'); loadHistory();
+
+</script>
+</body>
+</html>

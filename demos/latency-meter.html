@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>数字人响应时延测量</title>
+<style>
+* { box-sizing: border-box; }
+body { font: 14px/1.6 -apple-system, "PingFang SC", sans-serif; margin: 0; padding: 24px;
+       background: #f6f7f9; color: #1f2328; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.sub { color: #656d76; margin-bottom: 20px; }
+#drop { border: 2px dashed #c7ccd1; border-radius: 10px; padding: 32px; text-align: center;
+        background: #fff; cursor: pointer; transition: .15s; }
+#drop.over { border-color: #0969da; background: #f0f6ff; }
+#drop input { display: none; }
+.params { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end;
+          background: #fff; border: 1px solid #e3e6ea; border-radius: 10px; padding: 14px 16px; margin: 16px 0; }
+.params label { display: block; font-size: 12px; color: #656d76; }
+.params input[type=number] { width: 90px; padding: 5px 8px; border: 1px solid #d0d7de; border-radius: 6px; }
+button { background: #1f6feb; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px;
+         font-size: 13px; cursor: pointer; }
+button:disabled { background: #b9c0c8; cursor: default; }
+button.ghost { background: #fff; color: #1f2328; border: 1px solid #d0d7de; }
+.card { background: #fff; border: 1px solid #e3e6ea; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+.card h2 { font-size: 15px; margin: 0 0 10px; word-break: break-all; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #eef0f2; }
+th { color: #656d76; font-weight: 600; font-size: 12px; }
+tr.seg { cursor: pointer; }
+tr.seg:hover { background: #f6f8fa; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; }
+.tag.human { background: #ddf4e4; color: #1a7f37; }
+.tag.ai { background: #e6e0ff; color: #6639ba; }
+.big { font-size: 26px; font-weight: 600; }
+.warn { background: #fff8c5; border: 1px solid #eed888; border-radius: 8px; padding: 10px 12px;
+        font-size: 13px; margin: 10px 0; }
+.cols { display: flex; gap: 28px; flex-wrap: wrap; }
+.cols > div { flex: 1; min-width: 260px; }
+.muted { color: #656d76; font-size: 12px; }
+video { width: 260px; border-radius: 6px; background: #000; display: block; }
+.vwrap { position: relative; display: inline-block; }
+.roi { position: absolute; border: 2px solid #ff5c5c; background: rgba(255,92,92,.15); pointer-events: none; }
+progress { width: 100%; }
+</style>
+</head>
+<body>
+<div style="background:#0f172a;color:#e2e8f0;padding:8px 18px;font:13px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;">
+  <div><a href="../index.html" style="color:#60a5fa;text-decoration:none;font-weight:600;">← 返回作品集首页</a> <span style="color:#64748b;margin:0 8px;">|</span> <span style="color:#94a3b8;">Vibe Coding 自研工具在线预览（已做企业信息与肖像脱敏）</span></div>
+  <div style="font-size:12px;color:#94a3b8;">纯前端单文件离线架构 · 零后端依赖</div>
+</div>
+
+<h1>数字人响应时延测量</h1>
+<div class="sub">上传录屏（可多选）→ 全自动：切分语音、按声音把说话人分组、认出哪一组是 AI，直接给出「真人说完 → AI 开口」的时延。只用声音，不看画面。全部在本地浏览器计算，视频不上传。</div>
+
+<div id="drop">
+  <div><strong>点击或拖入视频/音频文件</strong></div>
+  <div class="muted">建议把多个录屏一次全选进来（AI 的声音在多个视频里是同一个，一起分析更准）</div>
+  <input type="file" id="file" accept="video/*,audio/*" multiple>
+</div>
+
+<div class="params">
+  <div><label>静音门限 (ms)</label><input type="number" id="minGap" value="250" step="50">
+       <div class="muted">短于此长度的停顿不算换人</div></div>
+  <div><label>最短语音 (ms)</label><input type="number" id="minSpeech" value="200" step="50">
+       <div class="muted">短于此长度的响声当噪声丢弃</div></div>
+  <div><label>灵敏度</label><input type="number" id="sens" value="1.0" step="0.1" min="0.2">
+       <div class="muted">&gt;1 更灵敏，噪声大时调小</div></div>
+  <div><label>说话人总数（含 AI）</label>
+       <select id="nspk" style="padding:5px 8px;border:1px solid #d0d7de;border-radius:6px">
+         <option value="0">自动</option><option value="2">2（1 个真人 + AI）</option>
+         <option value="3">3（2 个真人 + AI）</option><option value="4">4</option>
+         <option value="5">5</option><option value="6">6</option>
+       </select>
+       <div class="muted">所有视频里出现过的人一起算</div></div>
+  <div><button class="ghost" id="rerun" disabled>用新参数重算</button></div>
+  <div><button class="ghost" id="csv" disabled>导出汇总 CSV</button>
+       <button class="ghost" id="csv2" disabled>导出逐轮明细 CSV</button></div>
+</div>
+
+<div id="overall"></div>
+<div id="out"></div>
+
+<script>
+const FRAME_MS = 10;
+const state = { files: [], results: [] };
+
+/* ---------- 工具 ---------- */
+const fmtTime = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${(s%60).toFixed(3).padStart(6,'0')}`;
+const mean = a => a.reduce((x,y)=>x+y,0)/a.length;
+const std = a => Math.sqrt(mean(a.map(x=>(x-mean(a))**2)));
+const median = a => { const b=[...a].sort((x,y)=>x-y), m=b.length>>1;
+  return b.length%2 ? b[m] : (b[m-1]+b[m])/2; };
+function pct(arr, p) { const b=[...arr].sort((x,y)=>x-y);
+  return b[Math.min(b.length-1, Math.max(0, Math.round((b.length-1)*p)))]; }
+
+/* ---------- 1. 逐帧能量 ---------- */
+function rmsCurve(data, sr) {
+  const hop = Math.round(sr * FRAME_MS / 1000);
+  const n = Math.floor(data.length / hop);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    let s = 0;
+    for (let j = i*hop; j < (i+1)*hop; j++) s += data[j]*data[j];
+    out[i] = Math.sqrt(s/hop + 1e-12);
+  }
+  return out;
+}
+
+/* ---------- 2. 语音段切分（自适应门限 + 时长约束） ---------- */
+function detectSegments(rms, {minGap, minSpeech, sens}) {
+  const arr = Array.from(rms);
+  const noise = pct(arr, 0.20), peak = pct(arr, 0.95);
+  const thr = Math.max(noise * (3.0/sens), noise + (peak-noise) * 0.12 / sens);
+  const segs = [];
+  let start = null;
+  for (let i = 0; i < rms.length; i++) {
+    const v = rms[i] > thr;
+    if (v && start === null) start = i;
+    else if (!v && start !== null) { segs.push([start, i]); start = null; }
+  }
+  if (start !== null) segs.push([start, rms.length]);
+
+  const merged = [];
+  for (const s of segs) {
+    const last = merged[merged.length-1];
+    if (last && (s[0]-last[1])*FRAME_MS < minGap) last[1] = s[1];
+    else merged.push([...s]);
+  }
+  return merged.filter(s => (s[1]-s[0])*FRAME_MS >= minSpeech);
+}
+/* ---------- 3. 说话人特征：基频 + 频谱重心 ---------- */
+function fft(re, im) {                       // 原地 radix-2
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { [re[i],re[j]]=[re[j],re[i]]; [im[i],im[j]]=[im[j],im[i]]; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2*Math.PI/len;
+    for (let i = 0; i < n; i += len) {
+      for (let k = 0; k < len/2; k++) {
+        const wr = Math.cos(ang*k), wi = Math.sin(ang*k);
+        const ur = re[i+k], ui = im[i+k];
+        const vr = re[i+k+len/2]*wr - im[i+k+len/2]*wi;
+        const vi = re[i+k+len/2]*wi + im[i+k+len/2]*wr;
+        re[i+k] = ur+vr; im[i+k] = ui+vi;
+        re[i+k+len/2] = ur-vr; im[i+k+len/2] = ui-vi;
+      }
+    }
+  }
+}
+
+function pitchOf(buf, sr) {                  // 自相关估基频，限 70~400Hz
+  const lo = Math.floor(sr/400), hi = Math.floor(sr/70);
+  let best = -1, bestLag = 0, e0 = 0;
+  for (let i = 0; i < buf.length; i++) e0 += buf[i]*buf[i];
+  if (e0 < 1e-8) return 0;
+  for (let lag = lo; lag <= hi && lag < buf.length; lag++) {
+    let s = 0;
+    for (let i = 0; i + lag < buf.length; i++) s += buf[i]*buf[i+lag];
+    if (s > best) { best = s; bestLag = lag; }
+  }
+  return best / e0 > 0.3 ? sr/bestLag : 0;    // 相关性太低视为清音
+}
+
+function segFeatures(mono, sr, seg) {
+  const a = seg[0]*FRAME_MS*sr/1000, b = seg[1]*FRAME_MS*sr/1000;
+  const N = 1024, f0s = [], cents = [], hf2 = [], hf4 = [], rolls = [], rmss = [];
+  const stepCount = Math.min(24, Math.max(1, Math.floor((b-a)/N)));
+  for (let k = 0; k < stepCount; k++) {
+    const off = Math.floor(a + k*(b-a-N)/Math.max(1,stepCount));
+    if (off < 0 || off + N > mono.length) continue;
+    const win = mono.slice(off, off+N);
+    let e = 0;
+    for (let i = 0; i < N; i++) e += win[i]*win[i];
+    rmss.push(Math.sqrt(e/N + 1e-12));
+    const f0 = pitchOf(win, sr);
+    if (f0) f0s.push(f0);
+    const re = Float64Array.from(win, (v,i) => v*(0.5-0.5*Math.cos(2*Math.PI*i/(N-1))));
+    const im = new Float64Array(N);
+    fft(re, im);
+    const mag = new Float64Array(N/2);
+    let num = 0, den = 0, h2 = 0, h4 = 0;
+    const c2 = Math.round(2000*N/sr), c4 = Math.round(4000*N/sr);
+    for (let i = 1; i < N/2; i++) {
+      const m = Math.hypot(re[i], im[i]);
+      mag[i] = m; num += m * i*sr/N; den += m;
+      if (i >= c2) h2 += m;
+      if (i >= c4) h4 += m;
+    }
+    if (den <= 0) continue;
+    cents.push(num/den); hf2.push(h2/den); hf4.push(h4/den);
+    let acc = 0, i2 = 1;                          // 带宽：累计到 95% 能量的频率 / 奈奎斯特
+    for (; i2 < N/2 && acc < 0.95*den; i2++) acc += mag[i2];
+    rolls.push((i2*sr/N) / (sr/2));
+  }
+  const rm = rmss.length ? mean(rmss) : 0;
+  return { f0: f0s.length ? median(f0s) : 0,
+           f0std: f0s.length > 2 ? std(f0s) : 0,
+           centroid: cents.length ? mean(cents) : 0,
+           hf: hf2.length ? mean(hf2) : 0,
+           hf4: hf4.length ? mean(hf4) : 0,
+           roll: rolls.length ? mean(rolls) : 0,   // 带宽占比：TTS/编码后通常有硬截止 -> 偏小
+           rms: rm,
+           rmsVar: rmss.length > 2 && rm > 0 ? std(rmss)/rm : 0,  // 音量起伏：真人忽远忽近 -> 偏大
+           voiced: f0s.length / Math.max(1, stepCount) };
+}
+
+/* ---------- 3.5 帧级线索（每 50ms 一帧）：用于发现「真人还在说，AI 中途插进来」 ---------- */
+const HOP_MS = 50;
+
+function frameCues(mono, sr) {
+  const N = 1024, hop = Math.round(sr*HOP_MS/1000);
+  const ts = [], roll = [], hf4 = [], f0 = [], rms = [];
+  for (let off = 0; off + N <= mono.length; off += hop) {
+    const win = mono.slice(off, off+N);
+    let e = 0;
+    for (let i = 0; i < N; i++) e += win[i]*win[i];
+    const re = Float64Array.from(win, (v,i) => v*(0.5-0.5*Math.cos(2*Math.PI*i/(N-1))));
+    const im = new Float64Array(N);
+    fft(re, im);
+    const mag = new Float64Array(N/2);
+    let den = 0, h4 = 0;
+    const c4 = Math.round(4000*N/sr);
+    for (let i = 1; i < N/2; i++) {
+      const m = Math.hypot(re[i], im[i]);
+      mag[i] = m; den += m;
+      if (i >= c4) h4 += m;
+    }
+    let acc = 0, i2 = 1;
+    for (; i2 < N/2 && acc < 0.95*den; i2++) acc += mag[i2];
+    ts.push((off + N/2)/sr);
+    rms.push(Math.sqrt(e/N + 1e-12));
+    roll.push(den > 0 ? (i2*sr/N)/(sr/2) : 0);
+    hf4.push(den > 0 ? h4/den : 0);
+    f0.push(pitchOf(win, sr));
+  }
+  // 局部语调抖动与音量起伏：以 ±200ms 为上下文
+  const W = 4, jit = [], lev = [];
+  for (let i = 0; i < ts.length; i++) {
+    const a = Math.max(0, i-W), b = Math.min(ts.length, i+W+1);
+    const fs = f0.slice(a,b).filter(v => v > 0);
+    jit.push(fs.length > 2 ? std(fs) : 0);
+    const rs = rms.slice(a,b), rm = mean(rs);
+    lev.push(rm > 0 ? std(rs)/rm : 0);
+  }
+  return { ts, roll, hf4, jit, lev, rms };
+}
+
+/* ---------- 4. 聚类（说话人可能是 2~4 个：数字人 + 1~2 个真人） ---------- */
+function zscore(pts) {
+  const d = pts[0].length, mu = [], sd = [];
+  for (let j = 0; j < d; j++) {
+    const col = pts.map(p => p[j]);
+    mu.push(mean(col)); sd.push(std(col) || 1);
+  }
+  return pts.map(p => p.map((v,j) => (v-mu[j])/sd[j]));
+}
+
+function distinctCount(z) {
+  return new Set(z.map(p => p.map(v => v.toFixed(6)).join('|'))).size;
+}
+
+function kmeans(z, k) {
+  let best = null;
+  for (let trial = 0; trial < 15; trial++) {
+    // 随机取 k 个不同点作初始中心；尝试次数有上限，避免不同点不足时死循环
+    const idx = z.map((_,i) => i).sort(() => Math.random()-0.5);
+    const c = [], seen = new Set();
+    for (const i of idx) {
+      const key = z[i].map(v => v.toFixed(6)).join('|');
+      if (!seen.has(key)) { seen.add(key); c.push(z[i].slice()); }
+      if (c.length === k) break;
+    }
+    while (c.length < k) c.push(z[Math.floor(Math.random()*z.length)].slice());
+    let lab = new Array(z.length).fill(0);
+    for (let it = 0; it < 50; it++) {
+      let moved = false;
+      z.forEach((p,i) => {
+        let bi = 0, bd = Infinity;
+        c.forEach((ci,g) => { const d = ci.reduce((s,v,j)=>s+(v-p[j])**2, 0);
+          if (d < bd) { bd = d; bi = g; } });
+        if (bi !== lab[i]) { lab[i] = bi; moved = true; }
+      });
+      for (let g = 0; g < k; g++) {
+        const mem = z.filter((_,i) => lab[i] === g);
+        if (mem.length) c[g] = c[g].map((_,j) => mean(mem.map(p => p[j])));
+      }
+      if (!moved) break;
+    }
+    const inertia = z.reduce((s,p,i) => s + c[lab[i]].reduce((t,v,j)=>t+(v-p[j])**2, 0), 0);
+    if (!best || inertia < best.inertia) best = { lab, inertia, k };
+  }
+  return best;
+}
+
+function silhouette(z, lab) {                                // 用于自动定说话人数
+  const dist = (a,b) => Math.sqrt(a.reduce((s,v,j)=>s+(v-b[j])**2, 0));
+  const groups = [...new Set(lab)];
+  if (groups.length < 2) return -1;
+  const scores = z.map((p,i) => {
+    const own = z.filter((_,j) => lab[j] === lab[i] && j !== i);
+    if (!own.length) return 0;
+    const a = mean(own.map(q => dist(p,q)));
+    const b = Math.min(...groups.filter(g => g !== lab[i])
+      .map(g => mean(z.filter((_,j) => lab[j] === g).map(q => dist(p,q)))));
+    return (b-a) / Math.max(a,b);
+  });
+  return mean(scores);
+}
+
+function clusterSpeakers(pts, forcedK) {
+  const z = zscore(pts);
+  const maxK = Math.min(6, distinctCount(z));               // 不同点不足时不再往上试
+  if (maxK < 2) return new Array(z.length).fill(0);
+  if (forcedK) return kmeans(z, Math.min(forcedK, maxK)).lab;
+  let best = null;
+  for (let k = 2; k <= maxK; k++) {
+    const r = kmeans(z, k), s = silhouette(z, r.lab);
+    if (!best || s > best.s) best = { s, lab: r.lab };
+  }
+  return best.lab;
+}
+
+/* ---------- 5. 分析一个文件（音频层：先给出说话人推测） ---------- */
+async function analyze(file, opts) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const buf = await ctx.decodeAudioData(await file.arrayBuffer());
+  const sr = buf.sampleRate, nch = buf.numberOfChannels;
+  const L = buf.getChannelData(0);
+  const R = nch > 1 ? buf.getChannelData(1) : null;
+  const mono = R ? Float32Array.from(L, (v,i) => (v+R[i])/2) : L;
+
+  const segs = detectSegments(rmsCurve(mono, sr), opts);
+  if (segs.length < 2) return { file, error: `只检测到 ${segs.length} 段语音，调大灵敏度或换参数再试` };
+
+  const feats = segs.map(s => segFeatures(mono, sr, s));
+  // 左右声道能量差只作为特征之一（数字人声音同时进了系统声和麦克风，声道差不再是硬判据）
+  if (R) {
+    const lc = rmsCurve(L, sr), rc = rmsCurve(R, sr);
+    segs.forEach(([s,e], i) => {
+      let a=0, b=0;
+      for (let k = s; k < e; k++) { a += lc[k]; b += rc[k]; }
+      feats[i].chanDb = 20*Math.log10((a/(e-s)+1e-9)/(b/(e-s)+1e-9));
+    });
+  } else feats.forEach(f => f.chanDb = 0);
+
+  return { file, sr, nch, segs, feats, frames: frameCues(mono, sr), duration: buf.duration };
+}
+
+
+/* ---------- 6. 由标注算「人 -> AI」间隔 ---------- */
+function gapsOf(r) {
+  const out = [];
+  for (let i = 0; i + 1 < r.segs.length; i++) {
+    if (r.speaker[i] === 'human' && r.speaker[i+1] === 'ai') {
+      out.push({ i, from: r.segs[i][1]*FRAME_MS/1000, to: r.segs[i+1][0]*FRAME_MS/1000,
+                 ms: (r.segs[i+1][0] - r.segs[i][1]) * FRAME_MS });
+    }
+  }
+  return out;
+}
+/* ---------- 6.5 逐段判断「这是机器合成的，还是真人对着麦克风说的」 ----------
+   不假设 AI 只有一个声音（可以有两个、三个 AI 音色），判的是「人 vs 机器」的物理差别：
+   ① 带宽：TTS 采样率低 + 过编码，高频有硬截止；真人经麦克风有大量高频（齿音/摩擦音）
+   ② 高频占比：同上，4kHz 以上能量真人明显更多
+   ③ 语调抖动：TTS 基频平稳，真人起伏大
+   ④ 音量起伏：TTS 做过响度归一，真人忽远忽近、忽大忽小
+   四项各自标准化后加权求和 = 「机器味」分数，再用 Fisher 最优阈值切成两类。 */
+function split1d(vals, weights) {
+  const idx = vals.map((v,i) => i).sort((a,b) => vals[a]-vals[b]);
+  const w = weights || vals.map(() => 1);
+  const total = w.reduce((a,b) => a+b, 0);
+  const minFrac = 0.15;                          // 两边各至少占 15%，避免切出 2 个离群点
+  let best = null;
+  for (let i = 1; i < idx.length; i++) {
+    if (vals[idx[i]] === vals[idx[i-1]]) continue;
+    const lo = idx.slice(0,i), hi = idx.slice(i);
+    const w0 = lo.reduce((s,j) => s+w[j], 0), w1 = hi.reduce((s,j) => s+w[j], 0);
+    if (w0/total < minFrac || w1/total < minFrac) continue;
+    const m0 = lo.reduce((s,j) => s+w[j]*vals[j], 0)/w0;
+    const m1 = hi.reduce((s,j) => s+w[j]*vals[j], 0)/w1;
+    const score = (w0/total)*(w1/total)*(m1-m0)**2;   // Otsu 类间方差
+    if (!best || score > best.score)
+      best = { thr: (vals[idx[i]]+vals[idx[i-1]])/2, score, lo, hi,
+               sep: Math.abs(m1-m0) / (std(lo.map(j=>vals[j]))+std(hi.map(j=>vals[j]))+1e-9) };
+  }
+  return best;
+}
+
+function decideSpeakers(results, forcedK) {
+  const ok = results.filter(r => !r.error);
+  if (!ok.length) return;
+  const pool = [];
+  ok.forEach((r, ri) => r.feats.forEach((f, si) => pool.push({ ri, si, f })));
+  if (pool.length < 2) return;
+
+  // (1) 音色分组：只用于展示和批量修正，不参与人/机判断
+  const lab = clusterSpeakers(pool.map(p =>
+    [p.f.f0, p.f.centroid, p.f.f0std, p.f.hf, p.f.voiced]), forcedK);
+  ok.forEach(r => r.clusters = []);
+  pool.forEach((p, i) => ok[p.ri].clusters[p.si] = lab[i]);
+
+  // (2) 机器味打分
+  const zs = key => {
+    const a = pool.map(p => p.f[key]), m = mean(a), d = std(a) || 1;
+    return a.map(v => (v-m)/d);
+  };
+  const zr = zs('roll'), zh = zs('hf4'), zj = zs('f0std'), zv = zs('rmsVar');
+  const scores = pool.map((_, i) => -1.2*zr[i] - 1.0*zh[i] - 0.8*zj[i] - 0.6*zv[i]);
+  ok.forEach(r => r.aiScore = []);
+  pool.forEach((p, i) => ok[p.ri].aiScore[p.si] = scores[i]);
+
+  // (3) 先算每个音色组的平均机器味，再在「组」这一层切成 AI / 真人
+  //     （按组切比按单段切稳得多：单段容易被一句短促的「嗯」带偏）
+  const ids = [...new Set(lab)].sort();
+  const gStat = ids.map(g => {
+    const idx = pool.map((_, i) => i).filter(i => lab[i] === g);
+    const F = k => mean(idx.map(i => pool[i].f[k]));
+    return { g, idx, n: idx.length, files: new Set(idx.map(i => pool[i].ri)).size,
+             f0: F('f0'), roll: F('roll'), hf4: F('hf4'), jitter: F('f0std'),
+             rmsVar: F('rmsVar'), score: mean(idx.map(i => scores[i])) };
+  });
+
+  let aiGroups = new Set();
+  if (gStat.length >= 2) {
+    const sp = split1d(gStat.map(s => s.score), gStat.map(s => s.n));
+    if (sp) { sp.hi.forEach(i => aiGroups.add(gStat[i].g)); state.aiThr = sp.thr; }
+  }
+  if (!aiGroups.size) {                            // 实在切不开，退回按段中位数切
+    const med = median(scores);
+    state.aiThr = med;
+    gStat.forEach(s => { if (s.score > med) aiGroups.add(s.g); });
+  }
+  state.aiGroups = aiGroups;
+  state.aiManual = false;
+  ok.forEach(r => r.speaker = r.clusters.map(c => aiGroups.has(c) ? 'ai' : 'human'));
+
+  // 人机分离度：用「段级机器味」在两类之间的实际差距衡量，两类各自的离散度做分母
+  const sAI = scores.filter((_, i) => aiGroups.has(lab[i]));
+  const sHU = scores.filter((_, i) => !aiGroups.has(lab[i]));
+  state.splitScore = (sAI.length > 1 && sHU.length > 1)
+    ? Math.abs(mean(sAI)-mean(sHU)) / (std(sAI)+std(sHU)+1e-9) : 0;
+
+  // (4) 各音色组的统计，供核对与批量修正
+  state.speakerStats = gStat.map(s => ({
+    g: s.g, n: s.n, files: s.files, f0: s.f0, roll: s.roll, hf4: s.hf4,
+    jitter: s.jitter, rmsVar: s.rmsVar, score: s.score,
+    aiRatio: aiGroups.has(s.g) ? 1 : 0
+  }));
+
+  localFix(ok);
+  detectBargeIn(results);
+}
+
+/* ---------- 6.6 AI 主动介入：真人还在说的时候，AI 中途插进来 ----------
+   做法：把帧级线索用「机器味」同一套权重打分，用已判定的 AI 段与真人段的帧分布
+   校准阈值，然后在每个真人段内部找持续 200ms 以上的「机器味」区间 —— 那就是 AI 插话的起点。
+   介入时延 = 该起点 - 真人这段话开始的时间。没有插话就没有这一项。 */
+function detectBargeIn(results) {
+  const ok = results.filter(r => !r.error && r.frames);
+  if (!ok.length) return;
+  const cat = key => ok.flatMap(r => r.frames[key]);
+  const zst = key => { const a = cat(key), m = mean(a), d = std(a) || 1; return { m, d }; };
+  const S = { roll: zst('roll'), hf4: zst('hf4'), jit: zst('jit'), lev: zst('lev') };
+  const frameScore = (f, i) =>
+    -1.2*((f.roll[i]-S.roll.m)/S.roll.d) - 1.0*((f.hf4[i]-S.hf4.m)/S.hf4.d)
+    -0.8*((f.jit[i]-S.jit.m)/S.jit.d)  - 0.6*((f.lev[i]-S.lev.m)/S.lev.d);
+
+  // 用段级判定校准帧级阈值
+  const aiF = [], huF = [];
+  ok.forEach(r => {
+    const noise = pct(r.frames.rms, 0.2);
+    r.frames.score = r.frames.ts.map((_, i) => frameScore(r.frames, i));
+    r.segs.forEach(([a,b], si) => {
+      const t0 = a*FRAME_MS/1000, t1 = b*FRAME_MS/1000;
+      r.frames.ts.forEach((t, i) => {
+        if (t < t0 || t > t1 || r.frames.rms[i] < noise*2) return;
+        (r.speaker[si] === 'ai' ? aiF : huF).push(r.frames.score[i]);
+      });
+    });
+  });
+  const usable = aiF.length > 5 && huF.length > 5 && mean(aiF) > mean(huF);
+  const mH = usable ? mean(huF) : 0, sH = usable ? std(huF) : 1;
+  // 阈值取「真人帧分布的均值 + 1.5 倍标准差」，且不低于两类均值的中点：
+  // 之前用中点导致真人段里近半数帧都超阈值，几乎每段开头都被误报成插话
+  state.bargeUsable = usable;
+  state.bargeThr = usable ? Math.max(mH + 1.5*sH, (mean(aiF)+mean(huF))/2) : Infinity;
+  state.bargeSep = usable ? Math.abs(mean(aiF)-mean(huF))/(std(aiF)+std(huF)+1e-9) : 0;
+
+  const MIN_RUN = 8;          // 连续 400ms 才算
+  const MIN_SEG = 1.5;        // 真人这句话至少 1.5s，才谈得上「说了一半被插」
+  const SKIP_HEAD = 0.7;      // 段首 700ms 内不算（避开上一句 AI 的尾巴与边界）
+  const SKIP_TAIL = 0.2;
+
+  ok.forEach(r => {
+    r.barge = [];
+    if (!usable) return;
+    const noise = pct(r.frames.rms, 0.2);
+    r.segs.forEach(([a2,b2], si) => {
+      if (r.speaker[si] !== 'human') return;
+      const t0 = a2*FRAME_MS/1000, t1 = b2*FRAME_MS/1000;
+      if (t1 - t0 < MIN_SEG) return;
+      // 这句话自己的基线：开头 500ms 的机器味
+      const base = [];
+      r.frames.ts.forEach((tt, i) => {
+        if (tt >= t0 && tt < t0 + 0.5 && r.frames.rms[i] > noise*2) base.push(r.frames.score[i]);
+      });
+      const baseline = base.length ? mean(base) : mH;
+      let run = [], onset = null;
+      for (let i = 0; i < r.frames.ts.length; i++) {
+        const tt = r.frames.ts[i];
+        if (tt < t0 + SKIP_HEAD || tt > t1 - SKIP_TAIL) continue;
+        if (r.frames.score[i] > state.bargeThr && r.frames.rms[i] > noise*2) {
+          if (!run.length) onset = tt;
+          run.push(r.frames.score[i]);
+          if (run.length >= MIN_RUN) {
+            // 还要求相对这句话自己的基线有明显抬升，排除整段都偏「机器味」的情况
+            if (mean(run) - baseline >= 1.0*sH) {
+              r.barge.push({ seg: si, t: onset, ms: Math.round((onset-t0)*1000),
+                             lift: +(mean(run)-baseline).toFixed(2) });
+            }
+            break;
+          }
+        } else { run = []; onset = null; }
+      }
+    });
+  });
+}
+
+/* 兜底：某个视频全局判定后一轮都没有（常见于整段被判成同一方），
+   就只用这个视频自己的段分数再切一次；只有切出至少一轮才采用。 */
+function localFix(ok) {
+  ok.forEach(r => {
+    r.localSplit = false;
+    if (!r.aiScore || r.segs.length < 3) return;
+    if (gapsOf(r).length > 0) return;
+    const sp = split1d(r.aiScore);
+    if (!sp) return;
+    const hi = new Set(sp.hi);
+    const backup = r.speaker;
+    r.speaker = r.segs.map((_, i) => hi.has(i) ? 'ai' : 'human');
+    if (gapsOf(r).length > 0) r.localSplit = true;
+    else r.speaker = backup;
+  });
+}
+
+/* 把某个音色组整组指定为 AI 或真人 */
+function setGroupLabel(g, kind) {
+  state.aiManual = true;
+  state.results.forEach(r => {
+    if (r.error || !r.clusters) return;
+    r.clusters.forEach((c, i) => { if (c === g) r.speaker[i] = kind; });
+  });
+}
+
+/* 判定整体反了的话一键翻转 */
+function invertAll() {
+  state.aiManual = true;
+  state.results.forEach(r => {
+    if (r.error || !r.speaker) return;
+    r.speaker = r.speaker.map(s => s === 'ai' ? 'human' : 'ai');
+  });
+}
+
+/* 把一个视频拆成「一轮一行」：轮次 = 真人说完紧接 AI 开口的一次问答 */
+function roundsOf(r) {
+  const bg = r.barge || [];
+  const rows = gapsOf(r).map((g, k) => ({
+    round: k+1,
+    humanStart: r.segs[g.i][0]*FRAME_MS/1000,
+    humanEnd: g.from, aiStart: g.to, ms: g.ms,
+    barge: bg.filter(b => b.seg === g.i).map(b => b.ms)
+  }));
+  // 真人说话被 AI 插话、但后面没有独立 AI 段的情况，也单独列出来
+  const used = new Set(rows.flatMap(x => bg.filter(b => x.barge.includes(b.ms)).map(b => b.seg)));
+  bg.filter(b => !used.has(b.seg)).forEach(b => rows.push({
+    round: '', humanStart: r.segs[b.seg][0]*FRAME_MS/1000,
+    humanEnd: '', aiStart: '', ms: '', barge: [b.ms]
+  }));
+  return rows;
+}
+
+/* 每个视频一行的三项指标：视频名称 / 首响ms（视频开始到 AI 第一次出声）/ 主动介入ms */
+function fileMetrics(r) {
+  return {
+    name: r.file.name,
+    barge: (r.barge || []).map(b => b.ms),
+    gaps: gapsOf(r).map(g => g.ms)      // 首响 = 真人说完 -> AI 开口，每轮一个
+  };
+}
+
+/* ---------- 7. 渲染 ---------- */
+function render() {
+  const out = document.getElementById('out');
+  out.innerHTML = '';
+  state.results.forEach((r, ri) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    if (r.error) {
+      card.innerHTML = `<h2>${r.file.name}</h2><div class="warn">${r.error}</div>`;
+      out.appendChild(card); return;
+    }
+    const gaps = gapsOf(r);
+    const ms = gaps.map(g => g.ms);
+    const letters = 'ABCDEF';
+    const tip = state.aiManual
+      ? '✋ 判定已被你手动调整过，时延按当前判定计算'
+      : `判定依据：逐段算「机器味」（带宽截止 + 高频占比 + 语调抖动 + 音量起伏），高于阈值 ${state.aiThr.toFixed(2)} 的判为 AI。可有多个 AI 音色。整体反了就点顶部「反转全部判定」。`;
+
+    card.innerHTML = `
+      <h2>${r.file.name}</h2>
+      <div class="warn">${tip}</div>
+      <div class="cols">
+        <div>
+          <div class="muted">「真人说完 → AI 开口」平均首响</div>
+          <div class="big">${ms.length ? Math.round(mean(ms)) + ' ms' : '—'}</div>
+          <div class="muted">${ms.length ? `中位 ${Math.round(median(ms))} / 最小 ${Math.min(...ms)} / 最大 ${Math.max(...ms)} ms，共 ${ms.length} 轮` : '没找到「真人 → AI」的相邻语音对'}</div>
+          <video src="${URL.createObjectURL(r.file)}" controls preload="metadata" id="v${ri}"></video>
+          <table><tr><th>轮次</th><th>真人说完</th><th>AI 开口</th><th>首响ms</th></tr>
+          ${gaps.map((g,k) => `<tr><td>${k+1}</td><td>${fmtTime(g.from)}</td><td>${fmtTime(g.to)}</td><td><strong>${g.ms} ms</strong></td></tr>`).join('')}
+          </table>
+          <div class="muted" style="margin-top:10px">AI 主动介入（真人还在说，AI 中途插话）</div>
+          ${!state.bargeUsable ? '<div class="muted">—（人机帧级区分不足，无法可靠检测）</div>'
+            : r.barge.length ? `<table><tr><th>真人开口</th><th>AI 插话时刻</th><th>介入时延</th></tr>
+            ${r.barge.map(b => `<tr><td>${fmtTime(r.segs[b.seg][0]*FRAME_MS/1000)}</td>
+              <td>${fmtTime(b.t)}</td><td><strong>${b.ms} ms</strong></td></tr>`).join('')}</table>`
+            : '<div class="muted">—（这个视频没检测到 AI 插话）</div>'}
+        </div>
+        <div>
+          <div class="muted">语音分段（点 ▶ 试听核对，点行可单独改判定）</div>
+          <table id="segs${ri}"><tr><th></th><th>判定</th><th>音色组</th><th>起</th><th>止</th><th>时长</th><th>基频</th><th>机器味</th></tr>
+          ${r.segs.map((s,i) => `<tr class="seg" data-i="${i}">
+            <td>▶</td>
+            <td><span class="tag ${r.speaker[i]}">${r.speaker[i]==='ai'?'AI':'真人'}</span></td>
+            <td>${letters[r.clusters[i]]}</td>
+            <td>${fmtTime(s[0]*FRAME_MS/1000)}</td>
+            <td>${fmtTime(s[1]*FRAME_MS/1000)}</td>
+            <td>${(s[1]-s[0])*FRAME_MS} ms</td>
+            <td>${r.feats[i].f0 ? Math.round(r.feats[i].f0)+' Hz' : '—'}</td>
+            <td>${r.aiScore ? r.aiScore[i].toFixed(2) : '—'}</td></tr>`).join('')}
+          </table>
+        </div>
+      </div>`;
+    out.appendChild(card);
+    bindCard(card, r, ri);
+  });
+  renderOverall();
+  const has = state.results.some(r => !r.error);
+  document.getElementById('csv').disabled = !has;
+  document.getElementById('csv2').disabled = !has;
+}
+
+function bindCard(card, r, ri) {
+  const vid = card.querySelector(`#v${ri}`);
+
+  card.querySelectorAll(`#segs${ri} tr.seg`).forEach(tr => {
+    const i = +tr.dataset.i;
+    tr.querySelector('td').onclick = e => {                    // 试听该段
+      e.stopPropagation();
+      vid.currentTime = r.segs[i][0]*FRAME_MS/1000;
+      vid.play();
+      const stop = () => { if (vid.currentTime >= r.segs[i][1]*FRAME_MS/1000) {
+        vid.pause(); vid.removeEventListener('timeupdate', stop); } };
+      vid.addEventListener('timeupdate', stop);
+    };
+    tr.onclick = () => {                                       // 手动纠正
+      r.speaker[i] = r.speaker[i] === 'ai' ? 'human' : 'ai';
+      r.manual = true; r.method = 'manual';
+      render();
+    };
+  });
+}
+
+
+function renderOverall() {
+  const ok = state.results.filter(r => !r.error);
+  const all = ok.flatMap(r => gapsOf(r).map(g => g.ms));
+  const el = document.getElementById('overall');
+  const stats = state.speakerStats || [];
+  if (!stats.length) { el.innerHTML = ''; return; }
+  const letters = 'ABCDEF';
+  const aiSegs = ok.reduce((s,r) => s + r.speaker.filter(x => x==='ai').length, 0);
+  const huSegs = ok.reduce((s,r) => s + r.speaker.filter(x => x==='human').length, 0);
+  el.innerHTML = `<div class="card"><h2>全部视频汇总</h2>
+    ${all.length ? `<div class="cols">
+      <div><div class="muted">平均</div><div class="big">${Math.round(mean(all))} ms</div></div>
+      <div><div class="muted">中位</div><div class="big">${Math.round(median(all))} ms</div></div>
+      <div><div class="muted">P90</div><div class="big">${Math.round(pct(all,0.9))} ms</div></div>
+      <div><div class="muted">最小 / 最大</div><div class="big">${Math.min(...all)} / ${Math.max(...all)}</div></div>
+      <div><div class="muted">轮次数</div><div class="big">${all.length}</div></div>
+    </div>` : '<div class="warn">没算出任何「真人 → AI」间隔：可能判定整体反了，点下面「反转全部判定」，或在表里逐组指定</div>'}
+    <div class="muted" style="margin-top:8px">共 ${huSegs} 段判为真人、${aiSegs} 段判为 AI；
+      人/机分离度 ${(state.splitScore||0).toFixed(1)}（越大越可信，&lt;1 说明区分不明显，建议试听核对）</div>
+    <div class="muted" style="margin-top:10px">各视频指标（首响ms = 真人说完 → AI 开口；主动介入ms = 真人说话中途 AI 插话，从真人开口算起，多次用 / 分隔，没有则留空）</div>
+    <table><tr><th>视频名称</th><th>轮次数</th><th>平均首响ms</th><th>中位首响ms</th><th>最小/最大</th><th>主动介入ms</th><th>段数(真人/AI)</th><th>备注</th></tr>
+    ${ok.map((r, i) => ({ r, m: fileMetrics(r) })).map(({r, m}) => `<tr><td>${m.name}</td><td>${m.gaps.length}</td>
+      <td><strong>${m.gaps.length ? Math.round(mean(m.gaps)) : ''}</strong></td>
+      <td>${m.gaps.length ? Math.round(median(m.gaps)) : ''}</td>
+      <td>${m.gaps.length ? Math.min(...m.gaps)+' / '+Math.max(...m.gaps) : ''}</td>
+      <td>${m.barge.join(' / ')}</td>
+      <td>${r.speaker.filter(x=>x==='human').length} / ${r.speaker.filter(x=>x==='ai').length}</td>
+      <td>${m.gaps.length ? (r.localSplit ? '单视频单独校准' : '') :
+            (r.speaker.every(x=>x==='ai') ? '整段都判成了AI，无真人段' :
+             r.speaker.every(x=>x==='human') ? '整段都判成了真人，无AI段' :
+             '有真人也有AI，但没有「真人紧接AI」的相邻对')}</td></tr>`).join('')}
+    </table>
+    <div class="muted" style="margin-top:12px">按轮次明细（一轮 = 真人说完紧接 AI 开口；轮次为空的行表示 AI 插话发生在没有后续独立 AI 段的那句话里）</div>
+    <table><tr><th>视频名称</th><th>第几轮</th><th>真人开口</th><th>真人说完</th><th>AI 开口</th>
+      <th>首响ms</th><th>主动介入ms</th></tr>
+    ${ok.flatMap(r => roundsOf(r).map(x => `<tr>
+      <td>${r.file.name}</td><td>${x.round}</td>
+      <td>${fmtTime(x.humanStart)}</td>
+      <td>${x.humanEnd === '' ? '' : fmtTime(x.humanEnd)}</td>
+      <td>${x.aiStart === '' ? '' : fmtTime(x.aiStart)}</td>
+      <td><strong>${x.ms}</strong></td><td>${x.barge.join(' / ')}</td></tr>`)).join('')}
+    </table>
+    <div class="muted" style="margin-top:8px">AI 主动介入：${state.bargeUsable
+      ? (() => { const b = ok.flatMap(r => (r.barge||[]).map(x => x.ms));
+                 return b.length ? `共 ${b.length} 次，平均 ${Math.round(mean(b))} ms、中位 ${Math.round(median(b))} ms（从真人开口算起）`
+                                 : '未检测到'; })()
+      : '无法检测（帧级人机区分不足）'}</div>
+    <div style="margin:8px 0"><button class="ghost" id="inv">反转全部判定</button></div>
+    <div class="muted">按音色分出的说话人（同一个 AI 可能占一组，两个 AI 就是两组）。用右侧按钮整组改判：</div>
+    <table id="spk"><tr><th>音色组</th><th>段数</th><th>视频数</th><th>平均基频</th><th>带宽占比</th>
+      <th>4k+高频</th><th>语调抖动</th><th>音量起伏</th><th>机器味</th><th>当前判为AI比例</th><th></th></tr>
+    ${stats.map(s => `<tr>
+      <td>${letters[s.g]}</td><td>${s.n}</td><td>${s.files}</td><td>${Math.round(s.f0)} Hz</td>
+      <td>${(s.roll*100).toFixed(0)}%</td><td>${(s.hf4*100).toFixed(1)}%</td>
+      <td>${s.jitter.toFixed(1)}</td><td>${s.rmsVar.toFixed(2)}</td>
+      <td>${s.score.toFixed(2)}</td><td>${(() => {
+        let n = 0, a = 0;
+        ok.forEach(r => r.clusters.forEach((c,i) => { if (c === s.g) { n++; if (r.speaker[i]==='ai') a++; } }));
+        return n ? (a/n*100).toFixed(0) : 0; })()}%</td>
+      <td><button class="ghost grp" data-g="${s.g}" data-k="ai">全设AI</button>
+          <button class="ghost grp" data-g="${s.g}" data-k="human">全设真人</button></td>
+    </tr>`).join('')}
+    </table>
+    <div class="muted" style="margin-top:6px">AI 段的典型特征：带宽占比小（高频被截断）、4k+ 高频少、语调抖动小、音量起伏小</div>
+    </div>`;
+  document.getElementById('inv').onclick = () => { invertAll(); render(); };
+  el.querySelectorAll('button.grp').forEach(b => b.onclick = () => {
+    setGroupLabel(+b.dataset.g, b.dataset.k); render();
+  });
+}
+/* ---------- 8. 交互 ---------- */
+const opts = () => ({
+  minGap: +document.getElementById('minGap').value,
+  minSpeech: +document.getElementById('minSpeech').value,
+  sens: +document.getElementById('sens').value,
+  nspk: +document.getElementById('nspk').value
+});
+
+async function runAll() {
+  const out = document.getElementById('out');
+  out.innerHTML = `<div class="card"><span id="prog">开始处理 ${state.files.length} 个文件…</span>
+    <progress max="${state.files.length}" value="0"></progress></div>`;
+  const bar = out.querySelector('progress'), tip = out.querySelector('#prog');
+  state.results = []; state.speakerStats = null; state.aiManual = false;
+  for (const f of state.files) {
+    tip.textContent = `[${state.results.length+1}/${state.files.length}] ${f.name}：切分语音、算音色…`;
+    let r;
+    try { r = await analyze(f, opts()); }
+    catch (e) { r = { file: f, error: '音频解码失败：' + e.message + '（浏览器可能不支持该编码，可先用 ffmpeg 转成 mp4/AAC）' }; }
+    state.results.push(r);
+    bar.value = state.results.length;
+  }
+  decideSpeakers(state.results, opts().nspk);        // 所有视频一起定说话人和 AI
+  document.getElementById('rerun').disabled = false;
+  render();
+}
+
+const drop = document.getElementById('drop'), input = document.getElementById('file');
+drop.onclick = () => input.click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => {
+  e.preventDefault(); drop.classList.remove('over');
+  state.files = [...e.dataTransfer.files]; runAll();
+};
+input.onchange = () => { state.files = [...input.files]; runAll(); };
+document.getElementById('rerun').onclick = runAll;
+
+function download(name, rows) {
+  const csv = '\ufeff' + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = name; a.click();
+}
+
+document.getElementById('csv').onclick = () => {
+  const rows = [['视频名称','第几轮','真人开口(s)','真人说完(s)','AI开口(s)','首响ms','主动介入ms']];
+  state.results.filter(r => !r.error).forEach(r => {
+    const rs = roundsOf(r);
+    if (!rs.length) { rows.push([r.file.name, '', '', '', '', '', '']); return; }
+    rs.forEach(x => rows.push([r.file.name, x.round,
+      x.humanStart.toFixed(3), x.humanEnd === '' ? '' : x.humanEnd.toFixed(3),
+      x.aiStart === '' ? '' : x.aiStart.toFixed(3), x.ms, x.barge.join(' / ')]));
+  });
+  download('数字人时延汇总.csv', rows);
+};
+
+document.getElementById('csv2').onclick = () => {
+  const rows = [['视频名称','类型','序号','真人说完(s)','AI开口(s)','首响ms','真人开口(s)','AI插话(s)','主动介入ms']];
+  state.results.filter(r => !r.error).forEach(r => {
+    gapsOf(r).forEach((g,k) => rows.push([r.file.name, '首响', k+1,
+      g.from.toFixed(3), g.to.toFixed(3), g.ms, '', '', '']));
+    (r.barge||[]).forEach((b,k) => rows.push([r.file.name, 'AI主动介入', k+1, '', '', '',
+      (r.segs[b.seg][0]*FRAME_MS/1000).toFixed(3), b.t.toFixed(3), b.ms]));
+  });
+  download('数字人时延明细.csv', rows);
+};
+</script>
+
+<script>
+// 作品集增强：提供一键生成模拟「真人提问 + 数字人回答（3轮对话）」测试音频，方便访客零素材直接体验算法
+window.addEventListener('DOMContentLoaded', () => {
+  const paramsDiv = document.querySelector('.params');
+  if (!paramsDiv) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.style.background = '#10b981';
+  btn.textContent = '✨ 一键加载示例对话音频（免上传直接体验）';
+  btn.addEventListener('click', async () => {
+    const sr = 16000, dur = 14.0, len = sr * dur;
+    const buf = new Float32Array(len);
+    // 模拟真人 (基频 135Hz, 3段) 与 AI 数字人 (基频 235Hz, 3段，时延分别为 620ms, 480ms, 750ms)
+    const segs = [
+      [0.5, 2.1, 135], [2.72, 4.5, 235],
+      [5.2, 6.8, 138], [7.28, 9.1, 235],
+      [9.8, 11.2, 132], [11.95, 13.5, 235]
+    ];
+    for (const [t0, t1, f0] of segs) {
+      for (let i = Math.floor(t0*sr); i < Math.floor(t1*sr); i++) {
+        const t = i / sr;
+        const env = Math.min(1, (t - t0)*15, (t1 - t)*15);
+        buf[i] = env * (0.35*Math.sin(2*Math.PI*f0*t) + 0.18*Math.sin(2*Math.PI*2*f0*t) + 0.08*Math.sin(2*Math.PI*3*f0*t) + 0.02*(Math.random()-0.5));
+      }
+    }
+    // 编码为 WAV File 并触发原文件输入逻辑
+    const wav = new ArrayBuffer(44 + len * 2);
+    const view = new DataView(wav);
+    const writeStr = (o, s) => { for (let i=0;i<s.length;i++) view.setUint8(o+i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF'); view.setUint32(4, 36 + len*2, true); writeStr(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, sr, true); view.setUint32(28, sr*2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    writeStr(36, 'data'); view.setUint32(40, len*2, true);
+    for (let i=0; i<len; i++) view.setInt16(44 + i*2, Math.max(-1, Math.min(1, buf[i])) * 32767, true);
+    const file = new File([wav], 'demo_session_3turns.wav', { type: 'audio/wav' });
+    const dt = new DataTransfer(); dt.items.add(file);
+    const input = document.getElementById('file');
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  paramsDiv.appendChild(btn);
+});
+</script>
+</body>
+</html>

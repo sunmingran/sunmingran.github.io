@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<title>数字演员 · 双视频对比 表情动作评测</title>
+<style>
+*{box-sizing:border-box;}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f4f5f7;color:#1f2329;}
+header{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid #e3e6eb;padding:12px 18px;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+h1{font-size:18px;margin:0 0 10px;}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;}
+.bar label{font-weight:600;margin-right:4px;}
+select,input[type=text]{font-size:13px;padding:4px 6px;border:1px solid #ccd0d9;border-radius:6px;}
+button{font-size:13px;padding:5px 12px;border:1px solid #3370ff;background:#3370ff;color:#fff;border-radius:6px;cursor:pointer;}
+button.sec{background:#fff;color:#3370ff;}
+.who{font-weight:700;} .who .nm{color:#3370ff;} .prog{font-size:12px;color:#646a73;}
+.legend{font-size:12px;color:#434950;background:#f7f9ff;border:1px solid #d6e0ff;border-radius:8px;padding:8px 12px;margin:10px 18px;line-height:1.7;}
+.legend b{color:#1f2329;}
+.capwrap{padding:10px 18px 80px;}
+.capgroup{margin-bottom:26px;}
+.caphd{font-size:14px;font-weight:800;color:#1f2329;margin:0 0 8px;padding:6px 10px;background:#eef1f6;border-radius:8px;}
+.caphd .tm{font-size:11px;color:#8a9099;font-family:monospace;font-weight:500;margin-left:8px;}
+.caphd .est{font-size:11px;color:#d4620a;background:#fff4e6;border:1px solid #ffd591;border-radius:4px;padding:0 6px;margin-left:8px;}
+.row{display:grid;grid-template-columns:180px 320px 460px minmax(420px,1fr);gap:14px;background:#fff;border:1px solid #e3e6eb;border-radius:10px;padding:14px;margin-bottom:12px;overflow-x:auto;max-width:100%;}
+.row.v1{background:#eef5ff;border-color:#bcd6ff;}
+.row.v2{background:#eafaf0;border-color:#b7e4c7;}
+.row.done{box-shadow:inset 4px 0 0 #52c41a;} .row.bad{box-shadow:inset 4px 0 0 #ff4d4f;}
+.vtag{display:inline-block;font-size:12px;font-weight:800;border-radius:5px;padding:2px 8px;margin-bottom:8px;}
+.vtag.t1{background:#3370ff;color:#fff;} .vtag.t2{background:#13a657;color:#fff;}
+.col-line{font-size:13px;line-height:1.6;}
+.col-line .st{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;margin-bottom:6px;}
+.col-line .st.say{background:#e6f4ff;color:#0958d9;} .col-line .st.listen{background:#fff7e6;color:#d46b08;}
+.col-line .spk{font-size:11px;color:#8a9099;margin-left:4px;}
+.col-line .txt{margin-top:4px;font-size:14px;font-weight:600;color:#1f2329;}
+.col-cap{font-size:12px;line-height:1.65;max-height:560px;overflow:auto;}
+.col-cap .sidx{font-size:15px;font-weight:800;}
+.col-cap .tm{font-size:11px;color:#8a9099;font-family:monospace;margin:2px 0 8px;}
+.col-cap .lab{display:inline-block;font-size:11px;font-weight:700;color:#3370ff;background:#eef3ff;border-radius:4px;padding:0 5px;margin-right:4px;}
+.col-cap .ln{margin-bottom:7px;white-space:pre-wrap;}
+.col-vid video{width:100%;border-radius:8px;background:#000;}
+.col-vid .btns{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;}
+.col-vid button{padding:4px 10px;}
+.panel{border:1px solid #e3e6eb;border-radius:8px;padding:8px 10px;margin-bottom:10px;background:#fff;}
+.panel>.ph{font-weight:800;font-size:13px;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #eef0f3;}
+.panel.E>.ph{color:#c41d7f;} .panel.A>.ph{color:#096dd9;}
+.grp{border:1px solid #eef0f3;border-radius:6px;padding:7px 9px;margin-bottom:7px;}
+.gh{font-weight:700;display:flex;justify-content:space-between;align-items:center;font-size:12px;}
+.gh select{width:66px;}
+.probs{margin-top:6px;padding-top:6px;border-top:1px dashed #eef0f3;}
+.probs .pt{font-size:11px;color:#d4380d;margin-bottom:4px;}
+.prow{display:flex;gap:5px;align-items:center;margin-bottom:5px;}
+.prow select{flex:1;min-width:0;font-size:12px;}
+.prow .del{background:#fff;color:#d4380d;border-color:#ffccc7;padding:2px 7px;}
+.addp{background:#fff;color:#3370ff;border-color:#adc6ff;padding:2px 8px;font-size:12px;}
+.ln{width:100%;margin-top:5px;min-height:30px;font-size:12px;border:1px solid #ccd0d9;border-radius:6px;padding:4px;resize:vertical;font-family:inherit;}
+.ptot{margin-top:4px;font-size:12px;font-weight:700;color:#d4380d;}
+.onote{margin-top:4px;} .onote textarea{width:100%;min-height:34px;font-size:12px;border:1px solid #ccd0d9;border-radius:6px;padding:4px;font-family:inherit;}
+.miss{color:#d4380d;font-size:11px;margin-top:4px;}
+.sel-0{background:#fff1f0;} .sel-1{background:#fffbe6;} .sel-2{background:#f6ffed;}
+.hide{display:none !important;}
+#gate{position:fixed;inset:0;background:rgba(31,35,41,.55);z-index:100;display:flex;align-items:center;justify-content:center;}
+#gate .box{background:#fff;border-radius:12px;padding:26px 30px;width:360px;box-shadow:0 8px 30px rgba(0,0,0,.2);}
+#gate h2{margin:0 0 6px;font-size:17px;} #gate p{margin:0 0 14px;font-size:13px;color:#646a73;}
+#gate input{width:100%;margin-bottom:12px;padding:8px;font-size:14px;} #gate button{width:100%;padding:9px;font-size:14px;}
+#gate .known{margin-top:12px;font-size:12px;color:#646a73;} #gate .known a{color:#3370ff;cursor:pointer;margin-right:8px;text-decoration:underline;}
+</style></head><body>
+<div style="background:#0f172a;color:#e2e8f0;padding:8px 18px;font:13px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;">
+  <div><a href="../index.html" style="color:#60a5fa;text-decoration:none;font-weight:600;">← 返回作品集首页</a> <span style="color:#64748b;margin:0 8px;">|</span> <span style="color:#94a3b8;">双视频分段盲评工具 · 在线交互版（真人画面已替换为 Canvas 实时帧同步示意播放器）</span></div>
+  <div style="font-size:12px;color:#38bdf8;">支持打分、二级问题标签勾选、本地持久化与 JSON/CSV/HTML 导出</div>
+</div>
+
+<div id="gate"><div class="box">
+<h2>请输入评测人姓名</h2>
+<p>需填写姓名后才能开始评测；评分自动保存在本机，关闭网页再打开可继续。</p>
+<input type="text" id="gateName" placeholder="例如：张三" autofocus/>
+<button id="gateBtn">开始评测</button><button id="guestBtn" class="sec" style="margin-top:8px;">✨ 免输入直接体验（访客评测员）</button>
+<div class="known" id="gateKnown"></div>
+</div></div>
+<header>
+<h1>数字演员 · <b>双视频对比</b> 表情 &amp; 动作 分段评测（68 段 × 2 视频）</h1>
+<div class="bar">
+<span class="who">评测人：<span class="nm" id="whoName">—</span></span>
+<button class="sec" id="switchBtn">切换评测人</button>
+<span><label>跳到序号</label><input type="text" id="fidx" placeholder="如 12" style="width:70px"/></span>
+<span><label>仅看</label><select id="fstat"><option value="">全部</option><option value="todo">未完成</option><option value="done">已完成</option></select></span>
+<span class="prog" id="prog"></span>
+<button class="sec" id="exportJson">导出JSON</button>
+<button class="sec" id="exportCsv">导出CSV</button>
+<button class="sec" id="exportHtml">导出带标注HTML</button>
+</div>
+</header>
+<div class="legend">
+按 caption 文档分成 <b>68 段</b>，每段<b>上下两行对比两个视频</b>：<span style="color:#3370ff;font-weight:700">蓝底=视频1（有画外音版）</span>、<span style="color:#13a657;font-weight:700">绿底=视频2（caption版本1）</span>，先看视频1片段再看视频2片段。每行<b>分别评「表情」和「动作」</b>，各打 <b>0/1/2</b>（2优质全做到、1部分、0全没做到）；<b>非 2 分需给原因</b>（选二级指标→问题标签，或写备注）。点每行「▶ 只看本段」只播放该片段。两视频共用同一条时间轴；标「估算」的段为无台词的旁白/动作停顿，边界系估算。视频列较宽，<b>一行放不下时可左右滑动</b>。
+</div>
+<div class="capwrap" id="capwrap"></div>
+<script>
+
+const DATA={"video1": "v1.mp4", "video2": "v2.mp4", "label1": "视频1 · 有画外音版", "label2": "视频2 · caption版本1", "fps": 30.0, "dur": 110.167, "segs": [{"idx": 1, "xu": "1", "turn": "1", "state": "倾听", "speaker": "PM", "line": "你好", "sf": 0, "ef": 30, "t0": 0.0, "t1": 1.0, "emo": "<轻微开心><平静>人物神情自然友好，情绪轻微开心且平静。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<嘴角上提>嘴角微微上扬；<嘴巴闭合>双唇自然合拢。", "act": "<手部放置>双手放在桌面上，姿态自然放松；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 2, "xu": "2", "turn": "1", "state": "说话", "speaker": "数字人", "line": "你好呀", "sf": 30, "ef": 61, "t0": 1.0, "t1": 2.04, "emo": "<比较开心><轻松>人物笑意浮现并开口回应，情绪比较开心且轻松。", "expr": "<注视>视线直视前方保持稳定；<下眼睑上提>下眼睑随笑意轻轻鼓起；<嘴角上提>嘴角明显上扬；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手部放置>双手放在桌面上，右手指尖轻轻抬起示意；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 3, "xu": "3", "turn": "2", "state": "倾听", "speaker": "PM", "line": "听说你演技不错，", "sf": 61, "ef": 103, "t0": 2.04, "t1": 3.42, "emo": "<轻微开心><好奇>人物微微颔首表示在听，情绪轻微开心且好奇。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<嘴角上提>嘴角保留浅笑；<嘴巴闭合>双唇自然合拢。", "act": "<小幅单次点头>下颌轻轻向下一点后回正，双手放在桌面上；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 4, "xu": "4", "turn": "2", "state": "倾听", "speaker": "PM", "line": "今天我来考考你怎么样？", "sf": 103, "ef": 149, "t0": 3.42, "t1": 4.96, "emo": "<比较好奇><认真>人物眉梢微挑等待下文，情绪比较好奇且认真。", "expr": "<注视>视线直视前方保持稳定；<眼裂扩大>双眼略微睁大；<双眉上挑>双眉轻轻抬起；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，身体保持坐姿；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 5, "xu": "5", "turn": "2", "state": "说话", "speaker": "数字人", "line": "那都是小意思，", "sf": 149, "ef": 191, "t0": 4.96, "t1": 6.38, "emo": "<比较自信><轻微幽默>人物轻松开口回应，情绪比较自信且轻微幽默。", "expr": "<注视>视线直视前方保持稳定；<单侧挑眉>右侧眉梢轻轻抬起；<嘴角上提>一侧嘴角微微扬起；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<摊手>双手在腹前向两侧展开，掌心朝上；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 6, "xu": "6", "turn": "2", "state": "说话", "speaker": "数字人", "line": "您随便考", "sf": 191, "ef": 232, "t0": 6.38, "t1": 7.72, "emo": "<比较自信><轻微幽默>人物保持从容笑意，情绪比较自信且轻微幽默。", "expr": "<注视>视线直视前方保持稳定；<眼部放松>双眼保持自然；<单侧挑眉>右侧眉梢维持抬起；<嘴角上提>一侧嘴角保持上扬；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手部放置>双手放在桌面上，右手指尖轻点桌面后停稳；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 7, "xu": "7", "turn": "3", "state": "倾听", "speaker": "PM", "line": "先别这么自信，", "sf": 232, "ef": 284, "t0": 7.72, "t1": 9.46, "emo": "<轻微认真><平静>人物收起笑意转为专注，情绪轻微认真且平静。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<嘴角上提>嘴角浅笑略微收起；<嘴巴闭合>双唇自然合拢。", "act": "<手部放置>双手放在桌面上，姿态自然放松；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 8, "xu": "8", "turn": "3", "state": "倾听", "speaker": "PM", "line": "你现在表演一个怒发冲冠、", "sf": 284, "ef": 352, "t0": 9.46, "t1": 11.74, "emo": "<比较认真><好奇>人物神情专注聆听，情绪比较认真且好奇。", "expr": "<注视>视线直视前方保持稳定；<眼裂扩大>双眼略微睁大；<双眉上挑>双眉轻轻抬起；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，身体保持坐姿；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 9, "xu": "9", "turn": "3", "state": "倾听", "speaker": "PM", "line": "傲娇的男演员、", "sf": 352, "ef": 394, "t0": 11.74, "t1": 13.12, "emo": "<比较好奇><认真>人物保持专注等待，情绪比较好奇且认真。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<双眉上挑>双眉维持轻抬；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，手臂保持放松；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 10, "xu": "10", "turn": "3", "state": "倾听", "speaker": "PM", "line": "笑中带泪，", "sf": 394, "ef": 425, "t0": 13.12, "t1": 14.18, "emo": "<比较认真><好奇>人物微微颔首表示记下，情绪比较认真且好奇。", "expr": "<注视>视线直视前方保持稳定；<眼部放松>双眼保持自然；<眉毛放松>双眉逐渐平展；<嘴巴闭合>双唇保持合拢。", "act": "<小幅单次点头>下颌轻轻向下一点后回正，双手放在桌面上；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 11, "xu": "11", "turn": "3", "state": "倾听", "speaker": "PM", "line": "我看看功底", "sf": 425, "ef": 466, "t0": 14.18, "t1": 15.52, "emo": "<比较认真><自信>人物神情专注坚定，情绪比较认真且自信。", "expr": "<聚焦>目光稳定聚拢在正前方；<眼裂扩大>双眼略微睁大；<眉毛放松>双眉平展；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，身体保持坐姿；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 12, "xu": "12", "turn": "3", "state": "说话", "speaker": "数字人", "line": "得嘞，", "sf": 466, "ef": 494, "t0": 15.52, "t1": 16.48, "emo": "<比较自信><轻微幽默>人物爽快开口应下，情绪比较自信且轻微幽默。", "expr": "<注视>视线直视前方保持稳定；<双眉上挑>双眉轻轻抬起；<嘴角上提>嘴角微微上扬；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<抬手>右手抬至胸前，拇指与食指相接做出比OK姿势；左手保持桌面落点，人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 13, "xu": "13", "turn": "3", "state": "说话", "speaker": "数字人", "line": "您看好了，", "sf": 494, "ef": 519, "t0": 16.48, "t1": 17.3, "emo": "<比较自信><轻微开心>人物带着准备表演的笑意，情绪比较自信且轻微开心。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<嘴角上提>嘴角上扬；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手臂收回>右手从OK姿势收回并落到桌面，身体微微坐直；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 14, "xu": "14", "turn": "3", "state": "说话", "speaker": "数字人", "line": "我先表演一个怒发冲冠，", "sf": 519, "ef": 599, "t0": 17.3, "t1": 19.98, "emo": "<很愤怒><不满>人物在开口说话时眉眼迅速收紧，情绪很愤怒且不满。", "expr": "<注视>视线直视前方并逐渐锐利；<瞪眼>上眼睑提起；<皱眉>双侧眉头向内聚拢；<鼻翼扩张>鼻翼向两侧撑开；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手部放置>双手由桌面移向腰侧，逐渐做出叉腰姿势；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 15, "xu": "15", "turn": "3", "state": "说话", "speaker": "数字人", "line": "然后再傲娇一下，", "sf": 599, "ef": 640, "t0": 19.98, "t1": 21.32, "emo": "<比较自信><轻微幽默>人物边说边收起怒意，转为傲娇神情，情绪比较自信且轻微幽默。", "expr": "<视线转移>视线移向左侧并停留；<眯眼>双眼略微收窄；<单侧挑眉>右侧眉梢轻抬；<嘴角上提>一侧嘴角勾起；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<身体后仰>上身由叉腰姿态微微向后靠，右手搭在桌边并向外翻腕，头部向左侧偏开；左手保持垂放。", "silent": false, "est": false, "warn": ""}, {"idx": 16, "xu": "16", "turn": "3", "state": "说话", "speaker": "数字人", "line": "最后笑中带泪", "sf": 640, "ef": 689, "t0": 21.32, "t1": 22.96, "emo": "<很悲伤>人物眼角逐渐湿润，情绪十分悲伤。", "expr": "<注视>视线回到正前方；<下眼睑上提>下眼睑随笑意轻轻鼓起；<皱眉>眉心保留淡淡褶皱；<嘴角上提>嘴角柔和上扬；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手臂收回>右手离开桌边并缓慢收回，双手垂放；双肩自然下沉，人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 17, "xu": "17", "turn": "4", "state": "倾听", "speaker": "旁白", "line": "（PM关闭话筒转向现场，数字人恢复自然等待）", "sf": 689, "ef": 750, "t0": 22.96, "t1": 25.01, "emo": "<平静>人物表情和姿态恢复自然，情绪平静。", "expr": "<注视>视线稳定朝向正前方；<眼部放松>上下眼睑保持松弛；<眉毛整体放松>双眉自然舒展；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>垂放的双手缓慢收回桌面放好，肩部放松；人物身体躯干保持稳定。", "silent": true, "est": true, "warn": ""}, {"idx": 18, "xu": "18", "turn": "4", "state": "倾听", "speaker": "PM", "line": "大家觉得如何", "sf": 750, "ef": 784, "t0": 25.01, "t1": 26.13, "emo": "<轻微开心><平静>人物嘴角带着浅笑安静等待，情绪轻微开心且平静。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<嘴角上提>嘴角微微上扬；<嘴巴闭合>双唇自然合拢。", "act": "<手部放置>双手放在桌面上，姿态自然放松；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 19, "xu": "19", "turn": "5", "state": "倾听", "speaker": "PM", "line": "不错不错，", "sf": 784, "ef": 816, "t0": 26.13, "t1": 27.21, "emo": "<轻微开心><平静>人物嘴角微微上扬表示领受，情绪轻微开心且平静。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<嘴角上提>嘴角浅浅上扬；<嘴巴闭合>双唇自然合拢。", "act": "<小幅单次点头>下颌轻轻向下一点后回正，双手放在桌面上；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 20, "xu": "20", "turn": "5", "state": "倾听", "speaker": "PM", "line": "我再考考你肢体的表现力吧，", "sf": 816, "ef": 882, "t0": 27.21, "t1": 29.39, "emo": "<比较认真><好奇>人物神情转为专注，情绪比较认真且好奇。", "expr": "<注视>视线直视前方保持稳定；<眼裂扩大>双眼略微睁大；<双眉上挑>双眉轻轻抬起；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，身体保持坐姿；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 21, "xu": "21", "turn": "5", "state": "倾听", "speaker": "PM", "line": "看你穿着古装，", "sf": 882, "ef": 921, "t0": 29.39, "t1": 30.71, "emo": "<比较好奇><认真>人物保持专注聆听，情绪比较好奇且认真。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<双眉上挑>双眉维持轻抬；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，手臂保持放松；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 22, "xu": "22", "turn": "5", "state": "倾听", "speaker": "PM", "line": "我想看一个策马扬鞭、", "sf": 921, "ef": 975, "t0": 30.71, "t1": 32.51, "emo": "<比较好奇><兴奋>人物眉眼微亮，神情专注，情绪比较好奇且兴奋。", "expr": "<注视>视线直视前方保持稳定；<眼裂扩大>双眼略微睁大；<双眉上挑>双眉轻轻抬起；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，身体微微坐直；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 23, "xu": "23", "turn": "5", "state": "倾听", "speaker": "PM", "line": "套马的汉子", "sf": 975, "ef": 1020, "t0": 32.51, "t1": 33.99, "emo": "<比较兴奋><自信>人物神情跃跃欲试，情绪比较兴奋且自信。", "expr": "<聚焦>目光稳定聚拢在正前方；<眼裂扩大>双眼略微睁大；<双眉上挑>双眉保持抬起；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，身体保持坐姿；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 24, "xu": "24", "turn": "5", "state": "说话", "speaker": "数字人", "line": "诶，这个我可会了，", "sf": 1020, "ef": 1070, "t0": 33.99, "t1": 35.68, "emo": "<比较兴奋><自信>人物拍胸口并开口回应，情绪比较兴奋且自信。", "expr": "<注视>视线直视前方保持稳定；<眼裂扩大>双眼略微睁大；<双眉上挑>双眉向上抬起；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<抬手>右手抬至胸前并轻拍胸口，左手保持桌面落点；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 25, "xu": "25", "turn": "5", "state": "说话", "speaker": "数字人", "line": "您瞧着，", "sf": 1070, "ef": 1101, "t0": 35.68, "t1": 36.7, "emo": "<比较兴奋><轻微开心>人物带着跃跃欲试的笑意继续说话，情绪比较兴奋且轻微开心。", "expr": "<注视>视线直视前方保持稳定；<下眼睑上提>下眼睑随笑意轻轻鼓起；<嘴角上提>嘴角上扬；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<做强调手势>右手抬至肩侧伸出食指做强调手势，左手保持桌面落点；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 26, "xu": "26", "turn": "5", "state": "说话", "speaker": "数字人", "line": "现在我正在策马扬鞭", "sf": 1101, "ef": 1167, "t0": 36.7, "t1": 38.91, "emo": "<很兴奋><自信>人物边说边进入表演策马扬鞭状态，情绪很兴奋且自信。", "expr": "<聚焦>目光稳定聚拢在正前方；<眼裂扩大>双眼保持睁大；<双眉上挑>双眉保持上扬；<嘴角上提>嘴角明显扬起；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<身体前倾>上身微微前倾，右前臂向前伸出完成策马扬鞭的动作；左手伸在胸前虚握做出握住缰绳的动作，头部保持端正。", "silent": false, "est": false, "warn": ""}, {"idx": 27, "xu": "27", "turn": "6", "state": "倾听", "speaker": "旁白", "line": "（数字人动作完成，恢复坐姿等待）", "sf": 1167, "ef": 1229, "t0": 38.91, "t1": 40.97, "emo": "<平静>人物动作收住，姿态恢复自然，情绪平静。", "expr": "<注视>视线稳定朝向正前方；<眼部放松>上下眼睑保持松弛；<眉毛整体放松>双眉自然舒展；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手缓慢收回桌面放好，肩部放松；人物身体躯干保持稳定。", "silent": true, "est": true, "warn": ""}, {"idx": 28, "xu": "28", "turn": "6", "state": "倾听", "speaker": "PM", "line": "可以可以，", "sf": 1229, "ef": 1252, "t0": 40.97, "t1": 41.74, "emo": "<轻微开心><平静>人物嘴角浅笑表示领受，情绪轻微开心且平静。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<嘴角上提>嘴角微微上扬；<嘴巴闭合>双唇自然合拢。", "act": "<小幅单次点头>下颌轻轻向下一点后回正，双手放在桌面上；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 29, "xu": "29", "turn": "6", "state": "倾听", "speaker": "PM", "line": "今天还有个主线任务，", "sf": 1252, "ef": 1301, "t0": 41.74, "t1": 43.36, "emo": "<比较认真><好奇>人物神情转为专注，情绪比较认真且好奇。", "expr": "<注视>视线直视前方保持稳定；<眼裂扩大>双眼略微睁大；<双眉上挑>双眉轻轻抬起；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，身体保持坐姿；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 30, "xu": "30", "turn": "6", "state": "倾听", "speaker": "PM", "line": "我想让你帮我演一支广告片，", "sf": 1301, "ef": 1354, "t0": 43.36, "t1": 45.12, "emo": "<比较好奇><认真>人物保持专注聆听，情绪比较好奇且认真。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<双眉上挑>双眉维持轻抬；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，手臂保持放松；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 31, "xu": "31", "turn": "6", "state": "倾听", "speaker": "PM", "line": "品牌是某饮品品牌", "sf": 1354, "ef": 1410, "t0": 45.12, "t1": 46.99, "emo": "<比较好奇><认真>人物微微颔首记下品牌，情绪比较好奇且认真。", "expr": "<注视>视线直视前方保持稳定；<眼部放松>双眼保持自然；<眉毛放松>双眉逐渐平展；<嘴巴闭合>双唇保持合拢。", "act": "<小幅单次点头>下颌轻轻向下一点后回正，双手放在桌面上；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 32, "xu": "32", "turn": "6", "state": "说话", "speaker": "数字人", "line": "这有啥难的，", "sf": 1410, "ef": 1463, "t0": 46.99, "t1": 48.77, "emo": "<比较自信><轻微幽默>人物轻松开口回应，情绪比较自信且轻微幽默。", "expr": "<注视>视线直视前方保持稳定；<单侧挑眉>右侧眉梢轻轻抬起；<嘴角上提>一侧嘴角微微扬起；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手部放置>双手放在桌面上，右肩略微放松；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 33, "xu": "33", "turn": "6", "state": "说话", "speaker": "数字人", "line": "就是什么内容，", "sf": 1463, "ef": 1505, "t0": 48.77, "t1": 50.17, "emo": "<轻微自信><好奇>人物带着浅笑继续询问，情绪轻微自信且好奇。", "expr": "<注视>视线直视前方保持稳定；<眼部放松>双眼保持自然；<单侧挑眉>右侧眉梢维持抬起；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手部放置>双手放在桌面上，右手指尖轻轻移动后停稳；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 34, "xu": "34", "turn": "6", "state": "说话", "speaker": "数字人", "line": "您有想法没？", "sf": 1505, "ef": 1550, "t0": 50.17, "t1": 51.65, "emo": "<轻微好奇><轻松>人物眉梢微挑等待回答，情绪轻微好奇且轻松。", "expr": "<注视>视线直视前方保持稳定；<眼裂扩大>双眼略微睁大；<双眉上挑>双眉轻轻抬起；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手部放置>双手放在桌面上，身体微微前倾后坐正；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 35, "xu": "35", "turn": "7", "state": "倾听", "speaker": "PM", "line": "主角是历史角色A，", "sf": 1550, "ef": 1602, "t0": 51.65, "t1": 53.4, "emo": "<比较认真><好奇>人物神情专注，情绪比较认真且好奇。", "expr": "<注视>视线直视前方保持稳定；<眼裂扩大>双眼略微睁大；<双眉上挑>双眉轻轻抬起；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，身体保持坐姿；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 36, "xu": "36", "turn": "7", "state": "倾听", "speaker": "PM", "line": "他穿越到了现代，", "sf": 1602, "ef": 1659, "t0": 53.4, "t1": 55.3, "emo": "{\"<比较思考><平静>人物托腮思索，情绪比较思考且平静。", "expr": "<视线转移>视线由正视前方转向斜下方；<眨眼>眼睛自然眨动；<眉头下压>双侧眉毛向下压低；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<屈肘>一只手抬起托住下巴、保持单手托腮的倾听姿势；人物身体躯干保持稳定。\"}", "silent": false, "est": false, "warn": ""}, {"idx": 37, "xu": "37", "turn": "7", "state": "倾听", "speaker": "PM", "line": "可乐成为了他故事的关键道具，", "sf": 1659, "ef": 1742, "t0": 55.3, "t1": 58.08, "emo": "<比较认真><好奇>人物微微颔首表示记下，情绪比较认真且好奇。", "expr": "<注视>视线直视前方保持稳定；<眼部放松>双眼保持自然；<眉毛放松>双眉逐渐平展；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，身体保持坐姿；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 38, "xu": "38", "turn": "7", "state": "倾听", "speaker": "PM", "line": "具体创意你来设计", "sf": 1742, "ef": 1788, "t0": 58.08, "t1": 59.59, "emo": "<比较认真><自信>人物神情专注坚定，情绪比较认真且自信。", "expr": "<聚焦>目光稳定聚拢在正前方；<眼裂扩大>双眼略微睁大；<眉毛放松>双眉平展；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，身体保持坐姿；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 39, "xu": "39", "turn": "7", "state": "说话", "speaker": "数字人", "line": "好的，没问题。", "sf": 1788, "ef": 1834, "t0": 59.59, "t1": 61.12, "emo": "<比较自信><轻微开心>人物爽快应下并带着笑意，情绪比较自信且轻微开心。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<嘴角上提>嘴角上扬；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手部放置>双手放在桌面上，右肩略微放松；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 40, "xu": "40", "turn": "7", "state": "说话", "speaker": "数字人", "line": "有什么品牌和产品信息给我吗", "sf": 1834, "ef": 1919, "t0": 61.12, "t1": 63.98, "emo": "<轻微认真><好奇>人物保持专注并继续询问，情绪轻微认真且好奇。", "expr": "<注视>视线直视前方保持稳定；<眼部放松>双眼保持自然；<双眉上挑>双眉轻轻抬起；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手部放置>双手放在桌面上，手臂保持放松；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 41, "xu": "41", "turn": "8", "state": "倾听", "speaker": "PM", "line": "就在你面前的纸上，", "sf": 1919, "ef": 1975, "t0": 63.98, "t1": 65.83, "emo": "<认真><好奇>人物神情专注，视线随指引移向桌面，情绪认真且好奇。", "expr": "<视线转移>视线由正前方移向桌面前方并停留；<眼部放松>双眼保持自然；<双眉上挑>双眉轻轻抬起；<嘴巴闭合>双唇自然合拢。", "act": "<手部放置>双手放在桌面上，手臂保持放松；头部随视线自然下移，人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 42, "xu": "42", "turn": "8", "state": "倾听", "speaker": "PM", "line": "你拿起来看看", "sf": 1975, "ef": 2005, "t0": 65.83, "t1": 66.83, "emo": "<比较认真><好奇>人物准备拿纸，情绪比较认真且好奇。", "expr": "<注视>视线落在桌面纸张上；<眼部放松>双眼保持自然；<眉毛放松>双眉平展；<嘴巴闭合>双唇保持合拢。", "act": "<抬手>右手由桌面抬起并朝前方纸张伸出，左手保持放在桌面；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 43, "xu": "43", "turn": "8", "state": "倾听", "speaker": "数字人", "line": "动作·拿起纸张", "sf": 2005, "ef": 2066, "t0": 66.83, "t1": 68.88, "emo": "<比较认真><好奇>人物拿起纸张，情绪比较认真且好奇。", "expr": "<视线转移>视线微微向下看随纸张由桌面抬到胸前并停留；<眼部放松>双眼保持自然；<眉毛放松>双眉保持平展；<嘴巴闭合>双唇保持合拢。", "act": "<拿>右手拿起桌面上的纸张并抬至胸前，左手放在桌面；人物身体躯干保持稳定。", "silent": true, "est": true, "warn": ""}, {"idx": 44, "xu": "44", "turn": "8", "state": "倾听", "speaker": "数字人", "line": "动作·查看纸张", "sf": 2066, "ef": 2128, "t0": 68.88, "t1": 70.93, "emo": "<比较认真><困惑>人物眉眼保持专注，情绪比较认真且困惑。", "expr": "<注视>视线停留在手中纸张上；<眯眼>双眼略微收窄；<眉头下压>双眉向下压低；<嘴巴闭合>双唇保持合拢。", "act": "<拿>右手保持拿住纸张，纸张停在胸前；左手放在桌面，人物身体躯干保持稳定。", "silent": true, "est": true, "warn": ""}, {"idx": 45, "xu": "45", "turn": "8", "state": "倾听", "speaker": "数字人", "line": "动作·放回纸张", "sf": 2128, "ef": 2189, "t0": 70.93, "t1": 72.98, "emo": "<轻微无奈><平静>人物眉眼逐渐放松并放下纸张，情绪轻微无奈且平静。", "expr": "<视线转移>视线由纸张回到正前方；<眼部放松>双眼恢复自然；<眉毛回落>双眉缓慢落回；<嘴巴闭合>双唇保持合拢。", "act": "<手臂收回>右手将纸张放回桌面并收回，双手放在桌面上；人物身体躯干保持稳定。", "silent": true, "est": true, "warn": ""}, {"idx": 46, "xu": "46", "turn": "8", "state": "说话", "speaker": "数字人", "line": "说实话，", "sf": 2189, "ef": 2223, "t0": 72.98, "t1": 74.09, "emo": "<比较无奈><轻微幽默>人物带着浅笑开口，情绪比较无奈且轻微幽默。", "expr": "<注视>视线直视前方保持稳定；<眼部放松>双眼保持自然；<单侧挑眉>右侧眉梢轻轻抬起；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手部放置>双手放在桌面上，右手指尖轻触纸张边缘后停稳；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 47, "xu": "47", "turn": "8", "state": "说话", "speaker": "数字人", "line": "其实我看不到上面的字", "sf": 2223, "ef": 2283, "t0": 74.09, "t1": 76.115, "emo": "<轻微无奈><平静>人物保持坦白的神情，情绪轻微无奈且平静。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<眉毛放松>双眉保持舒展；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手部放置>双手放在桌面上，身体保持坐姿；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 48, "xu": "48", "turn": "9", "state": "倾听", "speaker": "PM", "line": "哈哈，没关系，", "sf": 2283, "ef": 2324, "t0": 76.115, "t1": 77.47, "emo": "<轻微开心><平静>人物嘴角带着浅笑，情绪轻微开心且平静。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<嘴角上提>嘴角微微上扬；<嘴巴闭合>双唇自然合拢。", "act": "<手部放置>双手放在桌面上，手臂保持放松；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 49, "xu": "49", "turn": "9", "state": "倾听", "speaker": "PM", "line": "你稍等", "sf": 2324, "ef": 2362, "t0": 77.47, "t1": 78.73, "emo": "<轻微开心><平静>人物浅笑并轻轻点头，情绪轻微开心且平静。", "expr": "<注视>视线直视前方保持稳定；<眼部放松>双眼保持自然；<嘴角上提>嘴角保留浅笑；<嘴巴闭合>双唇自然合拢。", "act": "<小幅单次点头>下颌轻轻向下一点后回正，双手放在桌面上；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 50, "xu": "50", "turn": "9", "state": "倾听", "speaker": "旁白", "line": "（屏幕显示 brief 与产品图，数字人等待）", "sf": 2362, "ef": 2413, "t0": 78.73, "t1": 80.43, "emo": "<平静><好奇>人物安静等待信息，情绪平静且好奇。", "expr": "<注视>视线稳定朝向正前方；<眼部放松>上下眼睑保持松弛；<眉毛放松>双眉自然舒展；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，姿态自然放松；人物身体躯干保持稳定。", "silent": true, "est": true, "warn": ""}, {"idx": 51, "xu": "51", "turn": "9", "state": "说话", "speaker": "数字人", "line": "好嘞", "sf": 2413, "ef": 2448, "t0": 80.43, "t1": 81.61, "emo": "<轻微开心><轻松>人物轻快应声，情绪轻微开心且轻松。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<嘴角上提>嘴角上扬；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手部放置>双手放在桌面上，右肩略微放松；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 52, "xu": "52", "turn": "10", "state": "倾听", "speaker": "旁白", "line": "（PM向现场说明，后台把信息喂给数字人，等待）", "sf": 2448, "ef": 2495, "t0": 81.61, "t1": 83.18, "emo": "<平静><认真>人物安静等待，情绪平静且认真。", "expr": "<注视>视线稳定朝向正前方；<眼部放松>上下眼睑保持松弛；<眉毛放松>双眉自然舒展；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，身体保持坐姿；人物身体躯干保持稳定。", "silent": true, "est": true, "warn": ""}, {"idx": 53, "xu": "53", "turn": "10", "state": "倾听", "speaker": "PM", "line": "你根据接收到的信息，", "sf": 2495, "ef": 2558, "t0": 83.18, "t1": 85.28, "emo": "<比较认真><好奇>人物神情专注，情绪比较认真且好奇。", "expr": "<注视>视线直视前方保持稳定；<眼裂扩大>双眼略微睁大；<双眉上挑>双眉轻轻抬起；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，手臂保持放松；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 54, "xu": "54", "turn": "10", "state": "倾听", "speaker": "PM", "line": "直接开始演绎吧", "sf": 2558, "ef": 2602, "t0": 85.28, "t1": 86.74, "emo": "<比较认真><自信>人物神情逐渐坚定，情绪比较认真且自信。", "expr": "<聚焦>目光稳定聚拢在正前方；<眼裂扩大>双眼略微睁大；<双眉上挑>双眉保持轻抬；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，身体微微坐直；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 55, "xu": "55", "turn": "10", "state": "说话", "speaker": "数字人", "line": "好嘞，", "sf": 2602, "ef": 2626, "t0": 86.74, "t1": 87.52, "emo": "<比较自信><轻微开心>人物带着确定的笑意应声，情绪比较自信且轻微开心。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<嘴角上提>嘴角明显上扬；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手部放置>双手放在桌面上，右肩略微放松；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 56, "xu": "56", "turn": "10", "state": "说话", "speaker": "数字人", "line": "没问题", "sf": 2626, "ef": 2651, "t0": 87.52, "t1": 88.37, "emo": "<比较自信><轻微开心>人物神情笃定，情绪比较自信且轻微开心。", "expr": "<注视>视线直视前方保持稳定；<眼部放松>双眼保持自然；<嘴角上提>嘴角保留上扬；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<抬手>右手由桌面抬至胸前做出开始演绎的准备姿势，左手放在桌面；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 57, "xu": "57", "turn": "11", "state": "说话", "speaker": "数字人", "line": "演的如何，", "sf": 2651, "ef": 2700, "t0": 88.37, "t1": 90.01, "emo": "<比较自信><轻微幽默>人物带着期待的笑意发问，情绪比较自信且轻微幽默。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<单侧挑眉>右侧眉梢轻轻抬起；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手部放置>双手放在桌面上，身体保持坐姿；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 58, "xu": "58", "turn": "11", "state": "说话", "speaker": "数字人", "line": "您满意吗？", "sf": 2700, "ef": 2743, "t0": 90.01, "t1": 91.42, "emo": "<轻微自信><轻微开心>人物保持笑意等待回应，情绪轻微自信且轻微开心。", "expr": "<注视>视线直视前方保持稳定；<眼部放松>双眼保持自然；<嘴角上提>嘴角保留浅笑；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<小幅单次侧头>问话时头部向右侧微侧；<做讲解手势>右手在身前左右比划；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 59, "xu": "59", "turn": "11", "state": "倾听", "speaker": "PM", "line": "我觉得不错，", "sf": 2743, "ef": 2786, "t0": 91.42, "t1": 92.88, "emo": "<轻微开心><谦逊>人物浅笑收起话头保持专注，情绪轻微开心且谦逊。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<嘴角上提>嘴角保留浅笑；<嘴巴闭合>双唇自然合拢。", "act": "<手臂收回>比划的右手放回身侧，头部回正；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 60, "xu": "60", "turn": "11", "state": "倾听", "speaker": "PM", "line": "特别是你听到片场导演的无理要求时，", "sf": 2786, "ef": 2870, "t0": 92.88, "t1": 95.66, "emo": "<比较开心><谦逊>人物嘴角保持上扬，情绪比较开心且谦逊。", "expr": "<注视>视线直视前方保持稳定；<眼部放松>双眼保持自然；<眉毛放松>双眉保持舒展；<嘴角上提>嘴角保持柔和上扬；<嘴巴闭合>双唇保持合拢。", "act": "<手部放置>双手放在桌面上，身体保持坐姿；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 61, "xu": "61", "turn": "11", "state": "倾听", "speaker": "PM", "line": "那种惊讶的表情刻画的非常到位", "sf": 2870, "ef": 2953, "t0": 95.66, "t1": 98.44, "emo": "<比较开心><谦逊>人物含笑颔首表示领受，情绪比较开心且谦逊。", "expr": "<注视>视线直视前方保持稳定；<下眼睑上提>下眼睑随笑意轻轻鼓起；<嘴角上提>嘴角柔和上扬；<嘴巴闭合>双唇自然合拢。", "act": "<小幅单次点头>下颌轻轻向下收拢后回到自然位置，双手放在桌面上；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 62, "xu": "62", "turn": "11", "state": "说话", "speaker": "数字人", "line": "哈哈，", "sf": 2953, "ef": 2992, "t0": 98.44, "t1": 99.74, "emo": "<比较开心><轻松>人物笑意自然展开并开口，情绪比较开心且轻松。", "expr": "<注视>视线直视前方保持稳定；<下眼睑上提>下眼睑随笑意轻轻鼓起；<嘴角上提>嘴角明显上扬；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手部放置>双手放在桌面上，右肩略微放松；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 63, "xu": "63", "turn": "11", "state": "说话", "speaker": "数字人", "line": "我剧本设计时特地考虑了，", "sf": 2992, "ef": 3064, "t0": 99.74, "t1": 102.14, "emo": "<比较开心><自信>人物带着笑意说明创意，情绪比较开心且自信。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<双眉上挑>双眉轻轻抬起；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<做讲解手势>右手由桌面抬至胸前做小幅讲解手势，左手放在桌面；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 64, "xu": "64", "turn": "11", "state": "说话", "speaker": "数字人", "line": "穿越人物与现实世界的这种反差感", "sf": 3064, "ef": 3148, "t0": 102.14, "t1": 104.92, "emo": "<比较开心><自信>人物继续从容讲解，情绪比较开心且自信。", "expr": "<注视>视线直视前方保持稳定；<眼部放松>双眼保持自然；<嘴角上提>嘴角保持上扬；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<做讲解手势>右手在胸前小幅摆动强调，左手放在桌面；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 65, "xu": "65", "turn": "11", "state": "倾听", "speaker": "PM", "line": "很棒，", "sf": 3148, "ef": 3171, "t0": 104.92, "t1": 105.69, "emo": "<比较开心><谦逊>人物含笑保持专注，情绪比较开心且谦逊。", "expr": "<注视>视线直视前方保持稳定；<眨眼>眼睑自然闭合后重新睁开；<嘴角上提>嘴角上扬；<嘴巴闭合>双唇自然合拢。", "act": "<手臂收回>右手从胸前讲解姿势收回，双手放在桌面上；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 66, "xu": "66", "turn": "11", "state": "倾听", "speaker": "PM", "line": "给你点掌声鼓励", "sf": 3171, "ef": 3220, "t0": 105.69, "t1": 107.32, "emo": "<比较开心><比较腼腆>人物情绪开心且有些不好意思。", "expr": "<视线回避>视线向左下方偏开避开前方；<笑>弯起的双眼保持笑态；<嘴角上提>嘴角抿着上扬；<嘴巴闭合>张开的双唇收拢盖住牙齿。", "act": "<小幅单次低头>头部向下低垂；<抬手>右手抬起轻挠后脑做出挠头的动作；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 67, "xu": "67", "turn": "11", "state": "说话", "speaker": "数字人", "line": "多谢多谢，", "sf": 3220, "ef": 3263, "t0": 107.32, "t1": 108.77, "emo": "<比较开心><谦逊>人物笑意满面地道谢，情绪比较开心且谦逊。", "expr": "<注视>视线直视前方保持稳定；<下眼睑上提>下眼睑随笑意轻轻鼓起；<嘴角上提>嘴角明显上扬；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<手臂收回>右手从挠头姿势收回，双手放在桌面上；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}, {"idx": 68, "xu": "68", "turn": "11", "state": "说话", "speaker": "数字人", "line": "您满意最重要", "sf": 3263, "ef": 3305, "t0": 108.77, "t1": 110.167, "emo": "<轻微开心><谦逊>人物笑意收敛，情绪轻微开心且谦逊。", "expr": "<注视>视线直视前方保持稳定；<眼部放松>双眼恢复自然；<嘴角上提>嘴角保留浅笑；<嘴巴自然开合>嘴巴随说话自然开合。", "act": "<合十>双手抬起在胸前做出双手合十的动作；人物身体躯干保持稳定。", "silent": false, "est": false, "warn": ""}]};
+const CFG={"EXPR": {"acc2": {"label": "表情准确度", "subs": {"表达幅度": ["幅度不足", "表情夸张"], "多部位联动": ["表情孤立", "眼部僵硬", "眉毛僵硬", "鼻子僵硬", "嘴巴僵硬", "脸部僵硬"], "情绪准确度": ["情绪类型错误", "复合情绪缺失", "表情不符合语境", "细腻情感传递不足"]}}, "coord": {"label": "表情协同度", "subs": {"眼神灵动度": ["无眨眼", "眼神僵硬", "眨眼异常", "眼球运动机械"], "头面协同": ["头部僵硬", "头面方向矛盾"], "物理质感": ["皮肤不真实", "蜡像感", "五官形变异常"]}}, "rhythm": {"label": "时序节奏", "subs": {"音画/语义同步": ["唇形延迟明显", "声音延迟明显", "嘴动无声/有声无嘴动", "表情与语义错位"], "过渡平滑度": ["切换跳变", "切换速度异常", "切换抽搐"], "表情速度": ["表情速度异常"]}}}, "ACT": {"acc": {"label": "动作准确与完成度", "subs": {"动作到位与完整性": ["动作错误", "动作截断", "动作不复位"], "动作数量与程度准确度": ["头部动作数量未遵循", "手部动作数量未遵循", "手臂动作数量未遵循", "躯干动作数量未遵循", "肩部动作数量未遵循", "动作程度过强", "动作程度不足"]}}, "fit": {"label": "动作契合度", "subs": {"物理真实感": ["肢体手部异常", "穿模", "关节超范围", "呼吸僵硬", "肢体动作速度异常", "运动机械匀速", "头部僵硬", "肩部僵硬", "躯干僵硬", "手臂僵硬", "手部僵硬", "动作不符合真人规范"], "人设一致性": ["身份不符", "年龄不符", "职业不符", "气质不符"], "语义与情绪匹配": ["动作与语义无关", "动作不遵循情绪", "动作夸张"], "表情肢体联动": ["表情肢体动作孤立"]}}, "rhythm": {"label": "时序节奏", "subs": null, "tags": ["动作延迟", "动作提前", "重音未对齐"]}}};
+const PANELS=[{key:'E',label:'表情',dims:['acc2','coord','rhythm'],map:CFG.EXPR,w:{acc2:0.4,coord:0.4,rhythm:0.2}},
+              {key:'A',label:'动作',dims:['acc','fit','rhythm'],map:CFG.ACT,w:{acc:0.4,fit:0.4,rhythm:0.2}}];
+const VIDS=[{n:1,src:DATA.video1,label:DATA.label1},{n:2,src:DATA.video2,label:DATA.label2}];
+const ROWS=[];
+DATA.segs.forEach(s=>VIDS.forEach(v=>ROWS.push({seg:s,vn:v.n,src:v.src,vlabel:v.label,rid:s.idx+'-'+v.n})));
+function rowByRid(rid){return ROWS.find(r=>r.rid===rid);}
+
+let CUR=null;
+const PFX='ZKYCMP2V';
+function regList(){try{return JSON.parse(localStorage.getItem(PFX+'revs'))||[]}catch(e){return[]}}
+function regAdd(n){const l=regList();if(!l.includes(n)){l.push(n);localStorage.setItem(PFX+'revs',JSON.stringify(l));}}
+function skey(r,id){return PFX+'::'+r+'::'+id;}
+function getRec(r,id){try{const o=JSON.parse(localStorage.getItem(skey(r,id)));if(o&&o.s){o.p=o.p||{};o.ln=o.ln||{};return o;}}catch(e){}return{s:{},p:{},ln:{},note:''};}
+function saveRec(r,id,rec){localStorage.setItem(skey(r,id),JSON.stringify(rec));}
+function esc(t){return(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function allDims(){const a=[];PANELS.forEach(p=>p.dims.forEach(d=>a.push([p,d,p.key+'.'+d])));return a;}
+function hasSub(p,d){return !!p.map[d].subs;}
+function tagsOf(p,d,sub){const m=p.map[d];return m.subs?(sub?m.subs[sub]:[]):(m.tags||[]);}
+function needReason(rec,dk){return rec.s[dk]!==undefined&&rec.s[dk]<2;}
+function reasonOk(rec,p,d,dk){const arr=rec.p[dk]||[];const hs=hasSub(p,d);const tagOk=arr.filter(e=>e.tag&&(!hs||e.sub)).length>0;const nOk=!!(rec.ln[dk]&&rec.ln[dk].trim());return tagOk||nOk;}
+function complete(rec){for(const[p,d,dk]of allDims()){if(rec.s[dk]===undefined)return false;if(needReason(rec,dk)&&!reasonOk(rec,p,d,dk))return false;}return true;}
+function anyScore(rec){return allDims().some(([p,d,dk])=>rec.s[dk]!==undefined);}
+function panelTotal(rec,p){const vs=p.dims.map(d=>rec.s[p.key+'.'+d]);if(vs.some(v=>v===undefined))return null;if(p.w){return vs[0]*p.w[p.dims[0]]+vs[1]*p.w[p.dims[1]]+vs[2]*p.w[p.dims[2]];}return(vs[0]+vs[1]+vs[2])/3;}
+function fmt(x){return x===null?'—':(Math.round(x*100)/100).toString();}
+
+function openGate(){document.getElementById('gate').classList.remove('hide');const k=regList();document.getElementById('gateKnown').innerHTML=k.length?('已有评测人：'+k.map(n=>'<a data-n="'+esc(n)+'">'+esc(n)+'</a>').join('')):'';document.getElementById('gateName').value='';setTimeout(()=>document.getElementById('gateName').focus(),50);}
+function enterAs(n){n=(n||'').trim();if(!n){alert('请输入姓名');return;}CUR=n;regAdd(n);localStorage.setItem(PFX+'cur',n);document.getElementById('whoName').textContent=n;document.getElementById('gate').classList.add('hide');applyFilter();}
+document.getElementById('gateBtn').addEventListener('click',()=>enterAs(document.getElementById('gateName').value));
+document.getElementById('gateName').addEventListener('keydown',e=>{if(e.key==='Enter')enterAs(e.target.value);});
+document.getElementById('gateKnown').addEventListener('click',e=>{if(e.target.dataset.n!==undefined)enterAs(e.target.dataset.n);});
+document.getElementById('switchBtn').addEventListener('click',openGate);
+
+function scoreSel(id,dk,cur){let h='<select data-act="score" data-id="'+id+'" data-dk="'+dk+'" class="sc sel-'+(cur===undefined?'':cur)+'"><option value=""'+(cur===undefined?' selected':'')+'>-</option>';for(let v=0;v<=2;v++)h+='<option value="'+v+'"'+(cur===v?' selected':'')+'>'+v+'</option>';return h+'</select>';}
+function subSel(id,p,d,dk,i,cur){const subs=Object.keys(p.map[d].subs);let h='<select data-act="sub" data-id="'+id+'" data-dk="'+dk+'" data-i="'+i+'"><option value="">选二级指标</option>';subs.forEach(s=>h+='<option'+(cur===s?' selected':'')+'>'+s+'</option>');return h+'</select>';}
+function tagSel(id,p,d,dk,i,sub,cur){const hs=hasSub(p,d);const tags=tagsOf(p,d,sub);let h='<select data-act="tag" data-id="'+id+'" data-dk="'+dk+'" data-i="'+i+'"'+((hs&&!sub)?' disabled':'')+'><option value="">'+((hs&&!sub)?'先选二级指标':'选问题标签')+'</option>';tags.forEach(t=>h+='<option'+(cur===t?' selected':'')+'>'+t+'</option>');return h+'</select>';}
+function probsHtml(id,p,d,dk,rec){const hs=hasSub(p,d);const arr=rec.p[dk]||[];const ln=(rec.ln[dk]||'');let h='<div class="probs"><div class="pt">非 2 分：选标签或写备注（二选一，可都填）'+(hs?'；标签先二级后问题':'')+'</div>';arr.forEach((e,i)=>{h+='<div class="prow">';if(hs)h+=subSel(id,p,d,dk,i,e.sub);h+=tagSel(id,p,d,dk,i,e.sub,e.tag);h+='<button class="del" data-act="delp" data-id="'+id+'" data-dk="'+dk+'" data-i="'+i+'">×</button></div>';});h+='<button class="addp" data-act="addp" data-id="'+id+'" data-dk="'+dk+'">+ 标签</button>';h+='<textarea class="ln" data-act="ln" data-id="'+id+'" data-dk="'+dk+'" placeholder="或写该项的遗漏/问题">'+esc(ln)+'</textarea></div>';return h;}
+function panelHtml(id,p,rec){const idx={acc2:'①',coord:'②',rhythm:'③',acc:'①',fit:'②'};let h='<div class="panel '+p.key+'"><div class="ph">'+p.label+'</div>';p.dims.forEach(d=>{const dk=p.key+'.'+d;const m=p.map[d];h+='<div class="grp"><div class="gh"><span>'+(idx[d]||'')+' '+m.label+'</span>'+scoreSel(id,dk,rec.s[dk])+'</div>';if(needReason(rec,dk))h+=probsHtml(id,p,d,dk,rec);h+='</div>';});const t=panelTotal(rec,p);h+='<div class="ptot">'+p.label+'总分：'+(t===null?'—':fmt(t))+' /2</div></div>';return h;}
+function scoreBlock(ro){const id=ro.rid,rec=getRec(CUR,id);let h='<div class="score" data-sid="'+id+'">';PANELS.forEach(p=>h+=panelHtml(id,p,rec));h+='<div class="onote"><label style="font-size:11px;color:#8a9099">整体备注（选填）</label><textarea data-act="note" data-id="'+id+'" placeholder="其他说明">'+esc(rec.note||'')+'</textarea></div>';const miss=missReason(rec);if(miss.length)h+='<div class="miss">待完成：'+miss.join('、')+'</div>';h+='</div>';return h;}
+function missReason(rec){const m=[];for(const[p,d,dk]of allDims()){if(rec.s[dk]===undefined)m.push(p.label+p.map[d].label+'未打分');}for(const[p,d,dk]of allDims()){if(needReason(rec,dk)&&!reasonOk(rec,p,d,dk))m.push(p.label+p.map[d].label+'需原因');}return m;}
+function rerender(rid){const ro=rowByRid(rid);if(!ro)return;const old=document.querySelector('.score[data-sid="'+rid+'"]');if(!old)return;const t=document.createElement('div');t.innerHTML=scoreBlock(ro);old.replaceWith(t.firstElementChild);markRow(rid);}
+function markRow(rid){const rec=getRec(CUR,rid);const row=document.querySelector('.row[data-rid="'+rid+'"]');if(!row)return;row.classList.toggle('done',complete(rec));row.classList.toggle('bad',anyScore(rec)&&!complete(rec));}
+function capHtml(v){return '<div class="sidx">#'+v.idx+'</div><div class="tm">帧 '+v.sf+'–'+v.ef+' · '+v.t0+'s–'+v.t1+'s</div>'
+  +'<div class="ln"><span class="lab">情绪</span>'+esc(v.emo)+'</div>'
+  +'<div class="ln"><span class="lab">表情</span>'+esc(v.expr)+'</div>'
+  +'<div class="ln"><span class="lab">动作</span>'+esc(v.act||'（无）')+'</div>';}
+function lineHtml(ro){const v=ro.seg;const say=(v.state&&v.state.indexOf('说')>=0);return '<div class="vtag t'+ro.vn+'">'+esc(ro.vlabel)+'</div>'
+  +'<div class="st '+(say?'say':'listen')+'">'+(say?'数字人台词':'画外音/对方')+'</div><span class="spk">'+esc(v.speaker||'')+' · 第'+esc(v.turn||'')+'轮</span>'
+  +'<div class="txt">'+esc(v.line||'（无台词）')+'</div>';}
+function rowHtml(ro){const v=ro.seg;return '<div class="row v'+ro.vn+'" data-rid="'+ro.rid+'" data-idx="'+v.idx+'">'
+  +'<div class="col-line">'+lineHtml(ro)+'</div>'
+  +'<div class="col-cap">'+capHtml(v)+'</div>'
+  +'<div class="col-vid"><div class="sim-player" data-rid="'+ro.rid+'" data-vn="'+ro.vn+'" data-t0="'+v.t0+'" data-t1="'+v.t1+'" data-sf="'+v.sf+'" data-ef="'+v.ef+'"><canvas width="640" height="360" style="width:100%;border-radius:8px;background:#0b1020;display:block;border:1px solid #1e293b;"></canvas><div class="sim-bar" style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:#475569;font-family:monospace;"><input type="range" min="0" max="'+DATA.dur+'" step="0.04" value="'+v.t0+'" class="sim-scrub" style="flex:1;"/><span class="sim-time">'+v.t0.toFixed(2)+'s / 帧'+v.sf+'</span></div></div>'
+  +'<div class="btns"><button data-act="seg" data-t0="'+v.t0+'" data-t1="'+v.t1+'">▶ 只看本段 ('+v.t0+'–'+v.t1+'s)</button>'
+  +'<button class="sec" data-act="full">▶ 看完整</button></div></div>'
+  +'<div class="col-score">'+scoreBlock(ro)+'</div></div>';}
+function groupHtml(seg){const rs=ROWS.filter(r=>r.seg.idx===seg.idx&&passRow(r));if(!rs.length)return '';
+  const est=seg.est?'<span class="est">边界估算·需人工确认</span>':'';
+  let h='<div class="capgroup"><div class="caphd">#'+seg.idx+' '+esc(seg.state)+' · '+esc(seg.speaker)+' · 第'+esc(seg.turn)+'轮<span class="tm">帧'+seg.sf+'–'+seg.ef+' / '+seg.t0+'–'+seg.t1+'s</span>'+est+'</div>';
+  rs.forEach(r=>h+=rowHtml(r));return h+'</div>';}
+
+let FIDX='',FSTAT='';
+function passRow(r){if(FIDX&&String(r.seg.idx)!==FIDX)return false;if(FSTAT){const d=complete(getRec(CUR,r.rid));if(FSTAT==='done'&&!d)return false;if(FSTAT==='todo'&&d)return false;}return true;}
+function applyFilter(){FIDX=document.getElementById('fidx').value.trim();FSTAT=document.getElementById('fstat').value;render();}
+function render(){if(!CUR)return;document.getElementById('capwrap').innerHTML=DATA.segs.map(groupHtml).join('');ROWS.forEach(r=>{if(document.querySelector('.row[data-rid="'+r.rid+'"]'))markRow(r.rid);});updateProg();}
+function updateProg(){if(!CUR)return;let d1=0,d2=0;ROWS.forEach(r=>{if(complete(getRec(CUR,r.rid))){if(r.vn===1)d1++;else d2++;}});document.getElementById('prog').textContent='已完成 '+(d1+d2)+' / '+ROWS.length+' 行（视频1 '+d1+'/'+DATA.segs.length+'，视频2 '+d2+'/'+DATA.segs.length+'）';}
+document.addEventListener('change',e=>{const a=e.target.dataset.act;if(!a)return;const id=e.target.dataset.id,dk=e.target.dataset.dk,i=e.target.dataset.i;const rec=getRec(CUR,id);
+  if(a==='score'){const v=e.target.value;if(v==='')delete rec.s[dk];else rec.s[dk]=Number(v);if(rec.s[dk]===2||rec.s[dk]===undefined){delete rec.p[dk];delete rec.ln[dk];}else{if(!rec.p[dk]||!rec.p[dk].length)rec.p[dk]=[{sub:'',tag:''}];}saveRec(CUR,id,rec);rerender(id);updateProg();}
+  else if(a==='sub'){rec.p[dk][i].sub=e.target.value;rec.p[dk][i].tag='';saveRec(CUR,id,rec);rerender(id);}
+  else if(a==='tag'){rec.p[dk][i].tag=e.target.value;saveRec(CUR,id,rec);markRow(id);updateProg();}});
+document.addEventListener('click',e=>{const a=e.target.dataset.act;if(!a)return;const id=e.target.dataset.id,dk=e.target.dataset.dk,i=e.target.dataset.i;
+  if(a==='addp'){const rec=getRec(CUR,id);rec.p[dk]=rec.p[dk]||[];rec.p[dk].push({sub:'',tag:''});saveRec(CUR,id,rec);rerender(id);}
+  else if(a==='delp'){const rec=getRec(CUR,id);rec.p[dk].splice(Number(i),1);if(!rec.p[dk].length)rec.p[dk]=[{sub:'',tag:''}];saveRec(CUR,id,rec);rerender(id);updateProg();}
+  else if(a==='seg'){const box=e.target.closest('.row').querySelector('.sim-player');SimEngine.playSeg(box, parseFloat(e.target.dataset.t0), parseFloat(e.target.dataset.t1));}
+  else if(a==='full'){const box=e.target.closest('.row').querySelector('.sim-player');SimEngine.playFull(box);}});
+document.addEventListener('input',e=>{const a=e.target.dataset.act;if(a==='ln'){const id=e.target.dataset.id,dk=e.target.dataset.dk;const rec=getRec(CUR,id);rec.ln[dk]=e.target.value;saveRec(CUR,id,rec);markRow(id);updateProg();}else if(a==='note'){const id=e.target.dataset.id;const rec=getRec(CUR,id);rec.note=e.target.value;saveRec(CUR,id,rec);}});
+document.getElementById('fidx').addEventListener('input',applyFilter);
+document.getElementById('fstat').addEventListener('change',applyFilter);
+function reasonText(rec,p,d,dk){const arr=(rec.p[dk]||[]).filter(e=>e.tag);const hs=hasSub(p,d);const tg=arr.map(e=>hs?(e.sub+'→'+e.tag):e.tag).join('; ');const ln=(rec.ln[dk]||'').trim();if(tg&&ln)return tg+' ｜'+ln;return tg||ln;}
+function allRows(){const revs=regList();let out=[];ROWS.forEach(ro=>revs.forEach(r=>{const rec=getRec(r,ro.rid);if(!anyScore(rec))return;const v=ro.seg;const o={序号:v.idx,视频:ro.vn,视频说明:ro.vlabel,状态:v.state,说话人:v.speaker,台词:v.line,时间:v.t0+'-'+v.t1+'s,帧'+v.sf+'-'+v.ef,评测人:r};PANELS.forEach(p=>{p.dims.forEach(d=>{const dk=p.key+'.'+d;o[p.label+'_'+p.map[d].label]=rec.s[dk];o[p.label+'_'+p.map[d].label+'_问题']=reasonText(rec,p,d,dk);});o[p.label+'总分']=(panelTotal(rec,p)===null?null:Number(fmt(panelTotal(rec,p))));});o['整体备注']=rec.note||'';o['已完成']=complete(rec);out.push(o);}));return out;}
+function dl(name,content,type){const b=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();}
+document.getElementById('exportJson').addEventListener('click',()=>{const r=allRows();if(!r.length){alert('暂无评分');return;}dl('双视频对比评测结果.json',JSON.stringify(r,null,2),'application/json');});
+document.getElementById('exportCsv').addEventListener('click',()=>{const rows=allRows();if(!rows.length){alert('暂无评分');return;}const cols=Object.keys(rows[0]);let csv=cols.join(',')+'\n';rows.forEach(r=>{csv+=cols.map(c=>{let x=r[c];x=(x===undefined||x===null)?'':String(x);if(/[",\n]/.test(x))x='"'+x.replace(/"/g,'""')+'"';return x;}).join(',')+'\n';});dl('双视频对比评测结果.csv','\ufeff'+csv,'text/csv');});
+document.getElementById('exportHtml').addEventListener('click',()=>{const rows=allRows();if(!rows.length){alert('暂无评分');return;}const revs=regList();let h='<!DOCTYPE html><meta charset="utf-8"><title>双视频对比评测-带标注</title><style>body{font-family:-apple-system,"PingFang SC",sans-serif;font-size:12px;}table{border-collapse:collapse;}td,th{border:1px solid #ccc;padding:3px 6px;}th{background:#f0f4ff;}</style>';h+='<h2>数字演员 双视频对比 表情&动作 评测结果（'+revs.join('、')+'）</h2>';const cols=Object.keys(rows[0]);h+='<table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>';rows.forEach(r=>{h+='<tr>'+cols.map(c=>'<td>'+esc(String(r[c]===undefined||r[c]===null?'':r[c]))+'</td>').join('')+'</tr>';});h+='</table>';dl('双视频对比评测结果-带标注.html',h,'text/html');});
+(function init(){const last=localStorage.getItem(PFX+'cur');if(last)enterAs(last);else openGate();})();
+
+
+
+
+// === Canvas 动态时间轴示意播放器（零肖像/零隐私风险，完整还原 30fps 卡帧跳转与段尾自停交互） ===
+const SimEngine = (function(){
+  const states = new WeakMap();
+  function extractTags(str){
+    const m = (str||'').match(/<[^>]+>/g);
+    return m ? m.map(x=>x.slice(1,-1)) : [];
+  }
+  function getSegAt(t){
+    for(const s of DATA.segs){ if(t >= s.t0 && t <= s.t1) return s; }
+    return DATA.segs[0];
+  }
+  function draw(box, t, playing, modeLabel){
+    const cv = box.querySelector('canvas');
+    if(!cv) return;
+    const ctx = cv.getContext('2d');
+    const vn = Number(box.dataset.vn);
+    const seg = getSegAt(t);
+    const frame = Math.round(t * DATA.fps);
+    const w = cv.width, h = cv.height;
+
+    const g = ctx.createLinearGradient(0,0,w,h);
+    if(vn===1){ g.addColorStop(0,'#0f172a'); g.addColorStop(1,'#1e293b'); }
+    else { g.addColorStop(0,'#062019'); g.addColorStop(1,'#113228'); }
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(0,0,w,38);
+    ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = vn===1 ? '#60a5fa' : '#34d399';
+    ctx.fillText((vn===1 ? 'MODEL V1 · 有画外音基线' : 'MODEL V2 · 结构化 Caption 新版') + '  [隐私脱敏示意渲染]', 14, 24);
+    ctx.font = '12px monospace';
+    ctx.fillStyle = playing ? '#fbbf24' : '#94a3b8';
+    ctx.textAlign = 'right';
+    ctx.fillText((playing ? '● PLAYING ' : '❚❚ PAUSED ') + (modeLabel||'') + '  F:' + frame + '  ' + t.toFixed(2) + 's', w-14, 24);
+    ctx.textAlign = 'left';
+
+    const cx = 135, cy = 178;
+    const say = seg.state && seg.state.indexOf('说')>=0;
+    const breath = Math.sin(t * 2.6) * 3;
+    ctx.strokeStyle = vn===1 ? '#3b82f6' : '#10b981';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx-64, cy+115);
+    ctx.quadraticCurveTo(cx-54, cy+48+breath, cx, cy+46+breath);
+    ctx.quadraticCurveTo(cx+54, cy+48+breath, cx+64, cy+115);
+    ctx.stroke();
+
+    const nod = (seg.act && seg.act.indexOf('点头')>=0) ? Math.abs(Math.sin(t*5))*7 : 0;
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy-12+breath+nod, 40, 48, 0, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+
+    const browUp = (seg.expr && (seg.expr.indexOf('挑')>=0 || seg.expr.indexOf('扩大')>=0)) ? -5 : 0;
+    ctx.beginPath();
+    ctx.moveTo(cx-23, cy-24+breath+nod+browUp); ctx.quadraticCurveTo(cx-14, cy-29+breath+nod+browUp, cx-6, cy-24+breath+nod);
+    ctx.moveTo(cx+6, cy-24+breath+nod); ctx.quadraticCurveTo(cx+14, cy-29+breath+nod+browUp, cx+23, cy-24+breath+nod+browUp);
+    ctx.stroke();
+
+    const blink = (Math.sin(t*3.1 + vn) > 0.94) ? 1 : 5;
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.ellipse(cx-14, cy-13+breath+nod, 5.5, blink, 0, 0, Math.PI*2);
+    ctx.ellipse(cx+14, cy-13+breath+nod, 5.5, blink, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.beginPath();
+    if(say && playing){
+      const openH = 2 + Math.abs(Math.sin(t*14))*8;
+      ctx.ellipse(cx, cy+14+breath+nod, 11, openH, 0, 0, Math.PI*2);
+    } else {
+      ctx.moveTo(cx-12, cy+13+breath+nod);
+      ctx.quadraticCurveTo(cx, cy+20+breath+nod, cx+12, cy+13+breath+nod);
+    }
+    ctx.stroke();
+
+    const hasActiveHand = seg.act && !/(垂放|手部放置)/.test(seg.act);
+    if(hasActiveHand){
+      const wave = Math.sin(t*6)*(vn===2 ? 15 : 8);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.moveTo(cx+45, cy+75+breath);
+      ctx.quadraticCurveTo(cx+74, cy+45+wave, cx+62+wave*0.5, cy+22);
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(cx+62+wave*0.5, cy+22, 5, 0, Math.PI*2); ctx.fill();
+    }
+
+    const rx = 250;
+    ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+    ctx.fillText('当前对齐片段 #' + seg.idx + ' · ' + seg.state + '态 (' + seg.t0 + 's–' + seg.t1 + 's)', rx, 66);
+
+    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px sans-serif';
+    const lineTxt = (seg.line || '（无声过渡段）');
+    ctx.fillText('台词/输入：' + (lineTxt.length>21 ? lineTxt.slice(0,21)+'…' : lineTxt), rx, 94);
+
+    const rows = [
+      ['情绪标签', '#ec4899', extractTags(seg.emo)],
+      ['微表情组', '#38bdf8', extractTags(seg.expr)],
+      ['肢体动作', '#fbbf24', extractTags(seg.act)]
+    ];
+    let yy = 128;
+    rows.forEach(([title, col, tags])=>{
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+      ctx.fillText(title + ':', rx, yy);
+      let xx = rx + 60;
+      (tags.length ? tags : ['保持稳定']).slice(0,4).forEach(tg=>{
+        ctx.font = '11.5px sans-serif';
+        const tw = ctx.measureText(tg).width + 12;
+        if(xx + tw > w - 10) return;
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fillRect(xx, yy-14, tw, 20);
+        ctx.strokeStyle = col; ctx.lineWidth = 1;
+        ctx.strokeRect(xx, yy-14, tw, 20);
+        ctx.fillStyle = col;
+        ctx.fillText(tg, xx+6, yy);
+        xx += tw + 5;
+      });
+      yy += 34;
+    });
+
+    ctx.fillStyle = '#64748b'; ctx.font = '11px monospace';
+    ctx.fillText('AUDIO SYNC WAVEFORM (30 FPS ALIGNED)', rx, 248);
+    for(let i=0;i<36;i++){
+      const active = playing && !seg.silent;
+      const bh = active ? (4 + Math.abs(Math.sin(t*11 + i*0.7))*24) : 4;
+      ctx.fillStyle = say ? (vn===1?'#60a5fa':'#34d399') : '#f59e0b';
+      ctx.fillRect(rx + i*9.8, 286 - bh, 6, bh);
+    }
+
+    const p0 = (seg.t0 / DATA.dur) * (w - 28), p1 = (seg.t1 / DATA.dur) * (w - 28), pc = (t / DATA.dur) * (w - 28);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(14, h-22, w-28, 6);
+    ctx.fillStyle = 'rgba(251,191,36,0.45)'; ctx.fillRect(14+p0, h-24, Math.max(4, p1-p0), 10);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(14+pc-1, h-27, 3, 16);
+
+    const scrub = box.querySelector('.sim-scrub');
+    const tm = box.querySelector('.sim-time');
+    if(scrub) scrub.value = t;
+    if(tm) tm.textContent = t.toFixed(2) + 's / 帧' + frame;
+  }
+
+  function stop(box){
+    const st = states.get(box);
+    if(st && st.raf) cancelAnimationFrame(st.raf);
+    if(st){ st.playing = false; draw(box, st.t, false, st.mode); }
+  }
+
+  function start(box, tStart, tEnd, mode){
+    stop(box);
+    const st = { t: tStart, end: tEnd, mode, playing: true, last: performance.now() };
+    states.set(box, st);
+    function tick(now){
+      if(!st.playing) return;
+      const dt = (now - st.last) / 1000;
+      st.last = now;
+      st.t += dt;
+      if(st.end !== null && st.t >= st.end){
+        st.t = st.end;
+        st.playing = false;
+        draw(box, st.t, false, '段尾自停');
+        return;
+      }
+      if(st.t >= DATA.dur){ st.t = DATA.dur; st.playing = false; draw(box, st.t, false, '播放结束'); return; }
+      draw(box, st.t, true, st.mode);
+      st.raf = requestAnimationFrame(tick);
+    }
+    st.raf = requestAnimationFrame(tick);
+  }
+
+  function initAll(){
+    document.querySelectorAll('.sim-player').forEach(box=>{
+      const t0 = parseFloat(box.dataset.t0) || 0;
+      draw(box, t0, false, '就绪');
+      const scrub = box.querySelector('.sim-scrub');
+      if(scrub && !scrub.dataset.bound){
+        scrub.dataset.bound = '1';
+        scrub.addEventListener('input', ()=>{ stop(box); draw(box, parseFloat(scrub.value), false, '手动定位'); });
+      }
+    });
+  }
+
+  return {
+    playSeg: (box, t0, t1) => start(box, t0, t1, '本段区间'),
+    playFull: (box) => start(box, parseFloat(box.dataset.t0)||0, null, '连续播放'),
+    initAll
+  };
+})();
+
+const _origRender = render;
+render = function(){ _origRender(); SimEngine.initAll(); };
+document.getElementById('guestBtn').addEventListener('click', ()=>enterAs('访客体验员'));
+SimEngine.initAll();
+
+</script>
+</body></html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多模态数字人分级评测标准、测试集构造与 GSB 版本验收体系 · AI 产品方法论沉淀</title>
+<style>
+  :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --sub:#475569; --line:#e2e8f0; --brand:#2563eb; --brand-soft:#eff6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+  .topbar { position:sticky; top:0; z-index:20; background:#0f172a; color:#e2e8f0; padding:10px 22px; display:flex; justify-content:space-between; align-items:center; font-size:13px; }
+  .topbar a { color:#60a5fa; text-decoration:none; font-weight:600; }
+  .topbar .badge { background:rgba(96,165,250,0.15); color:#93c5fd; border:1px solid rgba(96,165,250,0.3); border-radius:999px; padding:2px 10px; font-size:12px; }
+  .container { max-width:860px; margin:32px auto 80px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:42px 48px; box-shadow:0 4px 20px rgba(15,23,42,0.04); }
+  @media (max-width:720px) { .container { margin:12px; padding:24px 20px; } }
+  h1 { font-size:26px; margin:0 0 10px; line-height:1.35; color:#0f172a; }
+  .meta { color:var(--sub); font-size:13px; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:24px; display:flex; gap:16px; flex-wrap:wrap; }
+  h2 { font-size:19px; margin:32px 0 12px; padding-bottom:8px; border-bottom:2px solid #e2e8f0; color:#0f172a; }
+  h3 { font-size:16px; margin:22px 0 8px; color:#1e293b; }
+  p, li { color:#1e293b; }
+  ul, ol { padding-left:1.5em; margin:8px 0; }
+  li { margin:5px 0; }
+  table { border-collapse:collapse; width:100%; margin:16px 0; font-size:13.5px; }
+  th, td { border:1px solid #cbd5e1; padding:8px 11px; text-align:left; vertical-align:top; }
+  th { background:#f1f5f9; font-weight:600; color:#0f172a; }
+  tr:nth-child(even) td { background:#f8fafc; }
+  code { background:#f1f5f9; color:#0f172a; padding:2px 6px; border-radius:5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; }
+  pre { background:#0f172a; color:#e2e8f0; padding:16px 18px; border-radius:10px; overflow-x:auto; font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  pre code { background:transparent; color:inherit; padding:0; }
+  .ref-tag { display:inline-block; background:var(--brand-soft); color:var(--brand); border:1px solid #bfdbfe; border-radius:5px; padding:0 6px; font-size:12.5px; font-weight:500; margin:0 2px; }
+  .callout { background:#f8fafc; border-left:4px solid var(--brand); padding:12px 16px; border-radius:0 8px 8px 0; margin:16px 0; font-size:14px; color:#334155; }
+  .doc-footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); color:#64748b; font-size:12.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div><a href="../index.html">← 返回作品集首页</a></div>
+  <div class="badge">模块 04 · 效果标准与评测体系</div>
+</div>
+<div class="container">
+
+<h1>多模态数字人分级评测标准、测试集构造与 GSB 版本验收体系</h1>
+<div class="meta"><span>文档类型：评测体系方法论</span><span>所属模块：模块 04 · 效果标准与评测体系</span><span>说明：已移除全部内部文档名、项目代号与未公开数据，仅保留可复用的评测标准与验收方法</span></div>
+
+<p>评测标准与版本验收旨在回答两个问题：<strong>这一版模型效果到底怎么样</strong>，以及<strong>新版本相比旧版本有没有变好</strong>。前者看准确率、可用率和优质率，后者看 GSB。</p>
+<p>一次完整评测按以下步骤展开：</p>
+<ol>
+<li><strong>确定评测标准</strong>：明确评哪些维度、打分规则、以及总分计算规则；</li>
+<li><strong>选择或构建测试集</strong>：保证覆盖全面，且跨版本、跨模型可比；</li>
+<li><strong>执行打分</strong>：逐条看视频打分，先写明细，再汇总；</li>
+<li><strong>写结论</strong>：结论放最前面，给出数字、典型问题和优化建议。</li>
+</ol>
+<h2>一、评测标准制定</h2>
+<h3>1.1 视频效果评测</h3>
+<h4>与竞品对比：5 维 17 子维度，0—3 分</h4>
+<p>适用于完整产品的横向对比，量表按理想态产品的定义组织为五维十七子维度：视觉（形象美观度、表情自然度、动作自然度、唇形同步度）、声音（声音质感、情绪表达、拟人化细节、中文表达）、内容（人设一致性、对话吸引力、共情与问题解决）、互动（视觉感知、主动发起、打断、待机）、系统（端到端时延、稳定性、多端适配）。</p>
+<p>0 分没有该能力，1 分有能力但体验不合格，2 分有能力且体验合格，3 分有能力且体验优质。除各维度均分和综合评分外，还要统计能力完善度（≥1 分子维度占比）、可用度（≥2 分占比）、优质度（=3 分占比），这样能区分「有没有」「能不能用」「好不好」。</p>
+<p>产品级横评就是这套量表的典型应用场景。</p>
+<h4>模型自评常用评测标准：0—2 分</h4>
+<p>只评测表情的时候，表情专项按表情决策、表情驱动、唇动、画面四个维度打分。</p>
+<p><strong>在开始做全画幅模型后，对于视觉模型产出的实时效果或离线视频，评测标准做了一次针对性修订</strong>：增加了全画幅专属观察项（构图、全身协同、位移与转身），并把离线效果与实时效果的口径分开 —— 离线效果不关注时延和声音的部分。评测标准本身不是一次性写死的，需要随模型能力边界的变化灵活迭代。</p>
+<h4>表情驱动、动作与全画幅的细分打分</h4>
+<ul>
+<li><strong>全画幅视频</strong>：表情、动作、画面、时延、声音五项各打 0—2 分，单项均分大于 1 记为可用，再按权重合成综合得分；离线效果只评表情、动作和画面。</li>
+<li><strong>表情驱动</strong>：按幅度匹配、维度匹配、切换自然度三项各打 0—2 分，总分 = 幅度 × 0.4 + 维度 × 0.4 + 切换 × 0.2，再折算准确率（均分 ÷ 2）。</li>
+<li><strong>动作</strong>：按 0 分完全没做出、1 分做出但有瑕疵或与理想动作有差异、2 分做出理想动作打分，准确率 = 均分 ÷ 2。汇总时同时按 A/B/C 三类和 P0/P1/P2 优先级拆分，便于判断缺口集中在哪类动作。</li>
+<li><strong>可用率</strong>：2 分为优质、1 分为可用、0 分为不可用；优质率 = 2 分占比，可用率 = 1 分与 2 分合计占比。</li>
+</ul>
+<h4>培训外包人员进行视频评测</h4>
+<p>给外包同学讲解评测规则、并讲示例的做法是：把标准文档拆成「定义 + 正例 + 反例 + 边界例」四段，其中正例反例必须用真实素材截图，而不是文字描述 —— 文字描述无法传达「点头幅度太小」和「点头幅度合适」的差别。</p>
+<p>为方便评测，可以设计网页，让大家评测，并汇总结论。</p>
+<h3>1.2 文本回复与 caption 的评测标准</h3>
+<p>在视觉模型之前，query进入文本模型，文本模型输出caption与文本回复，因此还需要评模型输出的 caption 和回复文本。这部分同样先定标准，再建测试集。</p>
+<p><strong>caption 评测和回复文本评测</strong>遵循两套配套规则：一套是评估标准（评什么、怎么给分），一套是决策依据（遇到模糊情况如何判定）。前者保证打分口径统一，后者保证不同评测员对同一现象的解读一致 —— 这两套分开写，是主观评测能规模化的前提。</p>
+<p>以下是 caption 与文本评测的 Skill，是从上述评估标准和决策依据提炼而成的，用于评测文本模型产出的内容。</p>
+<h2>二、评测集构造或选择</h2>
+<p>测试集决定结论能信到什么程度，构造时重点保证三件事：<strong>覆盖全、可比较、能复现</strong>。</p>
+<h3>2.1 覆盖全</h3>
+<ul>
+<li>按能力维度铺开，不遗漏低频但重要的能力。表情至少覆盖正向、负向、克制、复合情绪和相近情绪（如疑惑/思考、失望/难过、认同/赞赏），并区分强弱档；</li>
+<li>按动作类别铺开，A 类说话/倾听伴随动作、B 类待机律动、C 类指令动作都要有；</li>
+<li>补边界场景，如遮挡、逆光、画外、字迹不可辨、多人、时序动作，用于测幻觉和视觉理解；</li>
+<li>每个类别保证足够样本量。</li>
+</ul>
+<h3>2.2 可比较</h3>
+<ul>
+<li>同一轮对比中，各版本、各模型必须使用同一批视频caption等，只换模型，不换输入；</li>
+<li>需要控制变量时，固定分辨率、帧率、形象、音色和测试环境。</li>
+</ul>
+<h3>2.3 能复现</h3>
+<ul>
+<li>明细里保留视频文件名或链接、模型版本和测试日期；</li>
+<li>对 0 分和争议条目保留录屏或离线复现资源；</li>
+<li>机标类评测保留原始评分明细，便于复核人工与机标的差异。</li>
+</ul>
+<h3>2.4 测试集的分类与构成</h3>
+<p>按用途把测试集分成下面几类，每类解决一个具体问题。分类比罗列清单更重要 —— 只有先想清楚「这次评测要回答什么问题」，才能判断该用哪一类测试集、缺哪些样本。</p>
+<table>
+<thead><tr><th>测试集类型</th><th>覆盖内容</th><th>规模与形态</th><th>适用场景</th></tr></thead>
+<tbody>
+<tr><td><strong>唇形问题专项集</strong></td><td>闭唇音不闭合、句首短句不张嘴、句首词唇形省略，另含多余口型</td><td>数十条 bad case，按问题分类汇总高频字词</td><td>唇形问题排查与回归</td></tr>
+<tr><td><strong>唇形离线复现集</strong></td><td>同上的三类系统性问题</td><td>3 类 × 2 个样本；每条含原片、视频底板、表情标签、TTS</td><td>算法离线复现与归因</td></tr>
+<tr><td><strong>整机交互对比集</strong></td><td>多系统实时音视频交互</td><td>精简为数十例</td><td>整机交互对比</td></tr>
+<tr><td><strong>全画幅评估集</strong></td><td>视觉、声音、内容、互动、系统五组；视觉含静态、说话态、倾听态、静默态、指令遵循</td><td>按轮次组织，含全画幅专属观察项（构图、全身协同、位移与转身）</td><td>全画幅版本评测</td></tr>
+<tr><td><strong>视觉理解能力集</strong></td><td>画面要素识别、音画融合、时机自适应、克制应答、时序推理、跨轮记忆、主动交互</td><td>按父维度/能力维度组织</td><td>视觉理解能力验收</td></tr>
+<tr><td><strong>角色化对话集</strong></td><td>不同人设角色的对话 query</td><td>每角色十余条，覆盖打招呼、人设、表演、换性子、动作指令与告别</td><td>文本回复泛化评测</td></tr>
+<tr><td><strong>标签动作全量集</strong></td><td>表情标签与动作名称的全量归并，含各评测未做出记录与准确率总表</td><td>38 个表情（1490 次）、91 个动作（873 次）</td><td>测试集盘点与标签去重</td></tr>
+</tbody>
+</table>
+<p><strong>角色专项测试集</strong>：为具体人设角色单独构建，同一角色通常同时出说话态、流式倾听态和多轮三份 —— 因为这三态考察的模型能力完全不同：说话态考察表情动作与语音的同步，流式倾听态考察增量生成下的稳定性，多轮考察人设一致性与上下文承接。只测其中一态会漏掉大量问题。</p>
+<table>
+<thead><tr><th>测试集类型</th><th>规模与形态</th></tr></thead>
+<tbody>
+<tr><td>角色 A · 说话态</td><td>两百余条</td></tr>
+<tr><td>角色 A · 流式倾听态</td><td>两百余条（长句切成逐字增长前缀，模拟真实流式返回）</td></tr>
+<tr><td>角色 A · 多轮</td><td>八轮共八十条</td></tr>
+<tr><td>历史人物角色 · 离线测试集</td><td>倾听态与说话态逐条 caption，分实时互动与离线预制部分</td></tr>
+</tbody>
+</table>
+<h2>三、评测执行</h2>
+<h3>3.1 先逐条，再汇总</h3>
+<p>每条视频单独打分并记入明细表，不要只看几条就写总体印象。明细至少包含：视频或条目名称、各评分项、总分、GSB（如为对比评测）、备注。备注要写具体现象，例如「嘴角上扬但眼角未收缩」「点头幅度过小」「打断后仍无声做口型」，不要只写「不好」「一般」。</p>
+<p>汇总时先算总体，再按维度、按表情、按动作类别、按优先级拆分，最后归纳成几条共性问题。</p>
+<h3>3.2 按目的选择评测方式</h3>
+<table>
+<thead><tr><th><strong>评测目的</strong></th><th><strong>方式</strong></th><th><strong>主要产出</strong></th></tr></thead>
+<tbody>
+<tr><td>看单版本或单模型当前水平</td><td>单模型逐条打分</td><td>均分、准确率、可用率、优质率、0 分原因分布</td></tr>
+<tr><td>选版本或做模型选型</td><td>两个版本或两个模型逐条对比打分</td><td>逐条 GSB、G:S:B 汇总、各自优劣势</td></tr>
+<tr><td>看整体产品能力或对标竞品</td><td>5 维 17 子维度打分</td><td>维度均分、综合评分、完善度/可用度/优质度</td></tr>
+<tr><td>验收 PRD 目标</td><td>按指标逐项对照</td><td>目标值、实测值、是否达标、未达标原因</td></tr>
+<tr><td>检查机标质量</td><td>人工抽评与机标结果对比</td><td>机标准确率、可用率、优质率、偏差类型</td></tr>
+</tbody>
+</table>
+<h3>3.3 指标口径写清楚</h3>
+<p>同一份结论里指标定义必须统一，并在文档中注明：</p>
+<ul>
+<li><strong>均分</strong>：所有条目总分的平均值；</li>
+<li><strong>准确率</strong>：均分 ÷ 满分。表情驱动、动作通常按此口径；视觉理解类另有约定，例如某版本验收统一按「得 2 分条数占比」计算，1 分不计入达标；</li>
+<li><strong>优质率</strong>：满分条目占比；</li>
+<li><strong>可用率</strong>：达到可用线（通常 ≥1 分）的条目占比；</li>
+<li><strong>GSB</strong>：G 表示左侧或基线更好，S 表示持平，B 表示右侧或新版本更好。必须写明方向、总条数和实际已判条数，未判条目单独标「—」，不能计入分母；</li>
+</ul>
+<h3>3.4 结论写法</h3>
+<p>结论放在文档最前面，建议按固定顺序组织：</p>
+<ol>
+<li><strong>一句话结论</strong>：谁更好、差多少、是否达标，直接给数字；</li>
+<li><strong>总体数据</strong>：均分、准确率、优质率或可用率、GSB；</li>
+<li><strong>核心优势</strong>：新版本或对方具体好在哪些维度，最好带典型例子；</li>
+<li><strong>仍存在的问题</strong>：共性问题与个案分开，共性问题给出出现频次；</li>
+<li><strong>分维度、分表情、分动作明细</strong>：用表格呈现，便于定位；</li>
+<li><strong>优化建议</strong>：按优先级给出「问题—当前表现—目标—建议动作」。</li>
+</ol>
+<p>写作上有两个习惯：一是结论先行，第一段就能看到关键数字；二是表格与文字互补，表格给全量结果，文字只解释原因和判断，不重复罗列数字。</p>
+<h3>3.5 常见写法</h3>
+<ul>
+<li><strong>双版本对比</strong>：明细表分左右两栏，各自给出分项得分和总分，再给 GSB 与备注；结论里写清哪一侧获胜。</li>
+<li><strong>单模型准确率</strong>：逐条给分项得分与 0/1 分原因，汇总按表情或动作类别给出均分、准确率、可用率和优质率。</li>
+<li><strong>目标验收</strong>：先给总体 GSB 和差距维度，再用一张表逐项对照 PRD，写清目标值、实测值和是否达标。</li>
+</ul>
+<h2>四、评测资产体系</h2>
+<p>评测体系不是一份文档，而是一组相互引用的资产：标准定义「评什么」，测试集定义「拿什么评」，执行规范定义「怎么评」，结论模板定义「产出什么」。四者缺一，评测结论就无法被信任或复用。</p>
+<h3>4.1 标准层</h3>
+<ul>
+<li><strong>产品级横评量表</strong>：五维十七子维度、0—3 分制，用于完整产品与竞品对比；</li>
+<li><strong>模型级专项量表</strong>：全画幅效果、表情驱动、全身动作的分项打分规则，用于版本准出；</li>
+<li><strong>文本层规则</strong>：caption 与回复文本的评估标准 + 决策依据，两者配套使用。</li>
+</ul>
+<h3>4.2 测试集层</h3>
+<p>按 2.4 的分类组织，每个专项对应一个明确的问题域。测试集本身也是资产 —— 版本迭代后复用同一批测试集，才能让跨版本数字具有可比性。</p>
+<h3>4.3 执行层</h3>
+<p>按评测目的选择方式（见 3.2），并统一指标口径（见 3.3）。执行层最容易出问题的地方不是打分本身，而是口径漂移：同一个「准确率」在不同报告里含义不同，跨报告的结论就无法合并。</p>
+<h3>4.4 结论层</h3>
+<p>结论按 3.4 的固定结构书写，保证每份结论都能直接回答「这一版能不能上」以及「下一版该做什么」。</p>
+<h3>4.5 目标验收层</h3>
+<p>PRD 目标验证是评测体系的最终出口：把产品目标逐条转成可测指标，用同一套测试集和口径验收，并明确「未达标」的具体原因。目标是 0—3 分还是「达标/不达标」二元判定、达标线定在哪，都必须在验收前写清楚，而不是看完数据再定。</p>
+<h3>4.6 这套体系的复用方式</h3>
+<p>新接手一个模型或新版本时，不需要重建整套东西，按下面四步接入：</p>
+<ol>
+<li><strong>选标准</strong>：明确这次要回答的是「整体水平」「版本对比」还是「目标验收」，对应选表 3.2 里的一行；</li>
+<li><strong>配测试集</strong>：从测试集层选对应类型，必要时按新能力边界补充样本；</li>
+<li><strong>跑执行</strong>：按 3.1 逐条打分、按 3.3 统一口径，必要时用外包盲评 SOP 做尺度拉齐；</li>
+<li><strong>出结论</strong>：按 3.4 写结论，最后落到「问题 — 当前表现 — 目标 — 建议动作」的建议表。</li>
+</ol>
+<p>这套流程的价值在于让评测结论可以跨版本、跨模型、跨团队地横向比较 —— 任何一次新评测都不需要重新论证「这个数字意味着什么」。</p>
+
+
+<div class="doc-footer"><span>AI Product Portfolio · 方法论与 SOP 沉淀</span><span>本文档为方法论摘录，已移除全部内部文档名、项目代号与未公开数据</span></div>
+</div>
+</body>
+</html>

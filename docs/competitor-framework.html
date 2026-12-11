@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实时交互数字人：竞品分层调研与五维横向评测体系 · AI 产品方法论沉淀</title>
+<style>
+  :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --sub:#475569; --line:#e2e8f0; --brand:#2563eb; --brand-soft:#eff6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+  .topbar { position:sticky; top:0; z-index:20; background:#0f172a; color:#e2e8f0; padding:10px 22px; display:flex; justify-content:space-between; align-items:center; font-size:13px; }
+  .topbar a { color:#60a5fa; text-decoration:none; font-weight:600; }
+  .topbar .badge { background:rgba(96,165,250,0.15); color:#93c5fd; border:1px solid rgba(96,165,250,0.3); border-radius:999px; padding:2px 10px; font-size:12px; }
+  .container { max-width:860px; margin:32px auto 80px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:42px 48px; box-shadow:0 4px 20px rgba(15,23,42,0.04); }
+  @media (max-width:720px) { .container { margin:12px; padding:24px 20px; } }
+  h1 { font-size:26px; margin:0 0 10px; line-height:1.35; color:#0f172a; }
+  .meta { color:var(--sub); font-size:13px; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:24px; display:flex; gap:16px; flex-wrap:wrap; }
+  h2 { font-size:19px; margin:32px 0 12px; padding-bottom:8px; border-bottom:2px solid #e2e8f0; color:#0f172a; }
+  h3 { font-size:16px; margin:22px 0 8px; color:#1e293b; }
+  p, li { color:#1e293b; }
+  ul, ol { padding-left:1.5em; margin:8px 0; }
+  li { margin:5px 0; }
+  table { border-collapse:collapse; width:100%; margin:16px 0; font-size:13.5px; }
+  th, td { border:1px solid #cbd5e1; padding:8px 11px; text-align:left; vertical-align:top; }
+  th { background:#f1f5f9; font-weight:600; color:#0f172a; }
+  tr:nth-child(even) td { background:#f8fafc; }
+  code { background:#f1f5f9; color:#0f172a; padding:2px 6px; border-radius:5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; }
+  pre { background:#0f172a; color:#e2e8f0; padding:16px 18px; border-radius:10px; overflow-x:auto; font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  pre code { background:transparent; color:inherit; padding:0; }
+  .ref-tag { display:inline-block; background:var(--brand-soft); color:var(--brand); border:1px solid #bfdbfe; border-radius:5px; padding:0 6px; font-size:12.5px; font-weight:500; margin:0 2px; }
+  .callout { background:#f8fafc; border-left:4px solid var(--brand); padding:12px 16px; border-radius:0 8px 8px 0; margin:16px 0; font-size:14px; color:#334155; }
+  .doc-footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); color:#64748b; font-size:12.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div><a href="../index.html">← 返回作品集首页</a></div>
+  <div class="badge">模块 01 · 竞品调研与市场分析</div>
+</div>
+<div class="container">
+
+<h1>实时交互数字人：竞品分层调研与五维横向评测体系</h1>
+<div class="meta"><span>文档类型：竞品调研方法论</span><span>所属模块：模块 01 · 竞品调研与市场分析</span><span>说明：已移除全部内部文档名、项目代号与未公开数据，仅保留可复用的调研与评测方法</span></div>
+
+<h2>一、竞品调研和评测的目的</h2>
+<p>竞品调研主要解决两个问题：第一，了解行业里有哪些值得关注的产品，以及它们已经做到了什么；第二，通过实际体验和横向评测，判断我们与竞品的差距，并把结论转化成后续的产品需求和优化方向。</p>
+<p>因此，调研和评测需要连起来做。调研阶段先收集产品信息，确认哪些产品可以体验、哪些能力值得关注；评测阶段再用统一的标准进行测试，明确各产品的优势和问题。最终需要回答的不是「哪个产品最好」，而是以下三个问题：</p>
+<ol>
+<li>竞品有哪些能力已经超过我们，值得学习；</li>
+<li>我们在哪些能力上已经领先，需要继续保持；</li>
+<li>行业里有哪些普遍没有解决的问题，可以成为我们的差异化方向。</li>
+</ol>
+<p>针对实时交互数字人，可以从两个方面看整体体验：</p>
+<ul>
+<li><strong>对话交互是否自然</strong>：包括响应时延、倾听、打断、多轮记忆、主动发起和视觉理解等；</li>
+<li><strong>形象表现是否自然</strong>：包括表情、动作、唇形、声音以及人物和画面的稳定性。</li>
+</ul>
+<p>这两个方面都达到较好水平，才能形成接近真人的互动体验。</p>
+<h2>二、竞品范围怎么确定</h2>
+<p>调研对象不能只看产品名称，还要先判断它和我们的产品是否属于同一类型。根据与实时交互数字人的关系，可以分成三类：</p>
+<table>
+<thead><tr><th>类别</th><th>主要特点</th><th>代表产品</th><th>调研方式</th></tr></thead>
+<tbody>
+<tr><td><strong>直接竞品：实时交互数字人</strong></td><td>能够进行实时音视频对话，具备倾听、说话和打断等交互能力</td><td>Tavus、HeyGen LiveAvatar、Vivix、Vidu、D-ID、Anam、LemonSlice、Runway Characters、Protoface、AKOOL、阿里万相、阿里万流等</td><td>使用统一测试集进行完整横向评测</td></tr>
+<tr><td><strong>效果参考：视频生成或开源数字人模型</strong></td><td>通常不支持实时对话，但表情、动作、唇形或画面效果较好</td><td>Seedance、Kling、SoulX-LiveAct、LongCat、AvatarForever 等</td><td>重点观察单项效果，不与实时产品直接比较综合分</td></tr>
+<tr><td><strong>技术方向参考：世界模型和端到端语音模型</strong></td><td>可能改变数字人的整体生成链路或交互方式</td><td>Runway GWM、World Labs、Decart、Genie、Wan-Streamer、Qwen-Omni、MiniCPM-o、SeedRealtime 等</td><td>关注模型原理、实时性、输入输出方式，以及与数字人链路结合的可能性</td></tr>
+</tbody>
+</table>
+<p>这样分类的主要目的是保证比较公平。例如 Seedance 和 Kling 属于视频生成产品，虽然表情和动作效果可以作为参考，但不能直接放进实时交互数字人的综合评分表。否则会把生成质量和实时交互能力混在一起，得出的结论没有意义。</p>
+<h2>三、竞品调研怎么做</h2>
+<p>竞品调研可以按照「建立产品清单—确认能否体验—完成初步调研—选择重点产品深入评测—持续跟踪更新」的顺序进行。</p>
+<h3>3.1 调研的产出形态</h3>
+<p>竞品调研这一块最终沉淀为四类可复用的资产，构成本文后续方法的基础：</p>
+<ul>
+<li><strong>产品清单</strong>：按能力与可测性排序的竞品台账，记录每个产品的定位、入口与规格；</li>
+<li><strong>横向评测报告</strong>：同一批测试集、同一套量表跑出的五维评分与费用核算；</li>
+<li><strong>整体评测标准</strong>：面向理想态产品定义的五维十七子维度量表；</li>
+<li><strong>通用测试用例集</strong>：按视觉、声音、内容、互动、系统五组组织的可复用用例。</li>
+</ul>
+<p>这四类资产的分工是：台账回答「行业里有什么」，横评回答「差距在哪」，量表回答「按什么标准判断」，用例集回答「结论是否可复现」。缺任何一项，调研结论都无法进入产品决策。</p>
+<p>调研范围上，除直接竞品外还需要同步关注效果参考与技术方向参考两类对象，特别是其中可能改变整体生成链路的路线 —— 这类信号往往比直接竞品的版本更新更值得关注。</p>
+<h3>3.2 先确认产品能不能体验</h3>
+<p>调研初期需要先判断产品是否能够实际测试，再决定投入多少时间：</p>
+<table>
+<thead><tr><th>产品状态</th><th>处理方式</th></tr></thead>
+<tbody>
+<tr><td><strong>可以直接体验</strong></td><td>尽快安排实测，保存录屏和版本信息</td></tr>
+<tr><td><strong>需要申请或付费</strong></td><td>先提交申请，同时收集官方演示和第三方实测资料</td></tr>
+<tr><td><strong>已经开源但需要部署</strong></td><td>先整理论文和公开指标，再协调算法同学部署</td></tr>
+<tr><td><strong>没有体验入口</strong></td><td>只记录官方公布的功能和参数，不纳入实际效果评分</td></tr>
+</tbody>
+</table>
+<p>能否体验本身也是调研结论。拿不到体验权限时，可以先参考官方演示、第三方录屏或竞品自己公布的数据，但必须明确标注信息来源，不能当成我们的实测结果。</p>
+<h3>3.3 初步调研需要记录什么</h3>
+<p>初步调研表建议统一记录以下信息：</p>
+<ul>
+<li>产品定位和主要应用场景；</li>
+<li>是否支持实时交互；</li>
+<li>是否支持表情、动作、唇形、视觉理解和主动对话；</li>
+<li>是否有公开体验入口，当前是否已经获得权限；</li>
+<li>分辨率、帧率、时延、并发和价格等公开参数；</li>
+<li>实际体验与官方宣传是否一致；</li>
+<li>是否值得进入下一步深入评测。</li>
+</ul>
+<p>表情和动作能力不能只写「有」或「无」。建议区分为「已经实测确认」「官方宣传支持但暂时无法验证」「当前可体验版本不支持，但更高版本宣传支持」三种状态。</p>
+<h3>3.4 信息来源需要明确区分</h3>
+<p>竞品资料通常来自官网、论文、媒体、第三方体验和我们自己的实测。不同来源的可信度不同，因此文档里需要明确标注：</p>
+<ul>
+<li><strong>官方宣传</strong>：只能说明产品声称具备某项能力；</li>
+<li><strong>竞品自测</strong>：可以参考，但不能直接视为客观结论；</li>
+<li><strong>第三方体验</strong>：用于补充信息，需要说明测试环境和产品版本；</li>
+<li><strong>我们实测</strong>：作为横向评测和产品决策的主要依据。</li>
+</ul>
+<p>如果不同来源的数据不一致，应同时保留并说明差异。没有公开的数据直接写「未公布」，不要通过其他参数估算。产品页面的更新时间也不一定等于产品发布时间，需要进一步核实。</p>
+<h3>3.5 持续监控</h3>
+<p>在一次性调研之外，还需要通过周报持续跟踪行业变化。监控范围包括国内产品、海外产品、学术论文和世界模型。每周重点回答三个问题：</p>
+<ol>
+<li>本周有哪些明确的新产品、新版本或接口更新；</li>
+<li>表情细粒度、倾听态和实时交互能力有没有进展；</li>
+<li>有没有可能影响我们技术路线的新模型或新链路。</li>
+</ol>
+<p>周报只收录有明确时间和可靠来源的信息。没有明确日期的内容可以作为补充资料，但不要写成本周更新。后续可以用 自动化脚本 建立定期抓取 skill，每周自动形成初稿，再由人工核实和补充判断。</p>
+<h2>四、竞品评测怎么做</h2>
+<p>完成初步调研后，只对可实际体验、与我们有直接比较价值的产品进行深入评测。为了保证结果可比，不同产品需要使用同一套测试集、同一套评分标准，并尽量在相近的网络和设备环境下测试。</p>
+<h3>4.1 整体评测标准</h3>
+<p>整体评测使用 0—3 分制，覆盖视觉、声音、内容、互动和系统五个方面：</p>
+<table>
+<thead><tr><th>维度</th><th>主要评测内容</th></tr></thead>
+<tbody>
+<tr><td><strong>视觉</strong></td><td>形象美观度、表情自然度、动作自然度、唇形同步度</td></tr>
+<tr><td><strong>声音</strong></td><td>声音质感、情绪表达、拟人化细节、中文表达</td></tr>
+<tr><td><strong>内容</strong></td><td>人设一致性、对话吸引力、共情和问题解决能力</td></tr>
+<tr><td><strong>互动</strong></td><td>视觉感知、主动发起、打断、待机状态</td></tr>
+<tr><td><strong>系统</strong></td><td>端到端时延、稳定性、多端适配</td></tr>
+</tbody>
+</table>
+<p>评分含义如下：</p>
+<ul>
+<li>0 分：没有这项能力；</li>
+<li>1 分：有这项能力，但效果不可用；</li>
+<li>2 分：效果基本可用；</li>
+<li>3 分：效果较好，可以作为优质能力。</li>
+</ul>
+<p>除了总分，还需要统计能力完善度、可用度和优质度，并给出逐项 GSB 对比。综合分只能说明整体水平，不能代替对具体问题的分析。例如 Vivix 的整体均分略高于 Vidu，但它的优势主要来自动作和文本；在表情、声音、视觉感知和系统稳定性上，Vidu 反而更好。如果只看总分，就无法判断后续应该学习哪一项能力。</p>
+<h3>4.2 评测时分开看不同能力</h3>
+<p>为了减少其他因素对判断的干扰，可以把评测分成五轮：</p>
+<ol>
+<li><strong>视觉评测</strong>：只看形象、表情、动作和唇形，不评价回复内容；</li>
+<li><strong>声音评测</strong>：遮挡画面，只听音色、语气和情绪变化；</li>
+<li><strong>内容评测</strong>：只看回复文本，测试人设、聊天吸引力、共情、知识问答、推理、多轮记忆、指令遵循和安全边界；</li>
+<li><strong>互动评测</strong>：通过展示物品、长时间沉默、中途打断等操作，测试视觉理解、主动发起、打断恢复和待机表现；</li>
+<li><strong>系统评测</strong>：使用录屏和计时工具测试时延、稳定性、弱网表现和网络恢复能力。</li>
+</ol>
+<p>一轮只评价一类能力，评测人员更容易理解标准，不同评测人的结果也更一致。</p>
+<h3>4.3 单独的表情评测使用不同的评测体系</h3>
+<p>如果只评测表情，可以使用下面的 0—2 分专项量表。该量表把表情拆为表情决策、表情驱动、唇动和画面质量四个方面，并在每轮对话中分别打分，最后统计可用率。</p>
+<p>已测基线（表情专项横评）：自研产品 82%，vidu 68%，Tavus 43%，HeyGen 0%，D-ID 0%。HeyGen 与 D-ID 的 0% 不是打分偏严，而是全程维持单一表情、完全没有语义感知或情绪响应。</p>
+<p>该量表的实际应用形式是一份表情专项横评：每个产品用同一批带表情标注的对话素材逐条打分，汇总出各产品的可用率基线。</p>
+<p>竞品表情的评测体系：</p>
+<table>
+<thead><tr><th><strong>维度</strong></th><th><strong>子维度</strong></th><th><strong>含义</strong></th><th><strong>0分</strong></th><th><strong>1分</strong></th><th><strong>2分</strong></th></tr></thead>
+<tbody>
+<tr><td><strong>表情决策能力</strong></td><td><strong>语义匹配度</strong></td><td>表情是否准确对应当前说到的语义及应有情绪。</td><td>明显不匹配，甚至反向表达</td><td>基本匹配，大多数时候合理</td><td>高度匹配，能精准响应关键词和情绪变化，明显提升理解感</td></tr>
+<tr><td></td><td><strong>场景适配度</strong></td><td>表情时机与当前说话内容的同步性；同样内容在不同场景（如正式/娱乐）下，表情形式和幅度是否有合理差异。</td><td>时机经常错误，表情与说话内容明显错位</td><td>大多数时候基本同步，偶有偏差</td><td>时机非常精准，情绪峰值与表情峰值高度一致</td></tr>
+<tr><td></td><td><strong>对象反馈</strong></td><td>数字人是否能根据对话对象的表情、状态动态调整自身表情，而非单向输出。</td><td>完全单向，对对方表情/状态变化无任何响应</td><td>偶尔出现跟随迹象，但不够主动或幅度不准</td><td>能及时、合理地根据对象的表情和状态做出双向表情调整，反馈自然</td></tr>
+<tr><td><strong>表情驱动能力</strong></td><td><strong>像本人</strong></td><td>表情变化过程中，人物 ID 保持一致，五官、气质、年龄感稳定，不能因表情变化导致人物“变样”。</td><td>明显不像本人，严重 ID 漂移或神态完全走样</td><td>基本保持本人五官，神态偶有走样，体感仍可接受</td><td>高度一致，无 ID 漂移，且能复现该人物特有的表情习惯，神态逼真</td></tr>
+<tr><td></td><td><strong>美观自然</strong></td><td>表情是否自然流畅，面部运动是否符合真实肌肉逻辑；大幅度表情是否仍保持美观，无惊悚/僵硬/抽象感。</td><td>表情僵硬、惊悚、抽象，或面部运动明显违背真实肌肉逻辑</td><td>基本自然，个别角度/幅度下稍显僵硬，不影响观看</td><td>完全符合真实面部运动规律，大表情依然舒适美观，无违和感</td></tr>
+<tr><td></td><td><strong>细粒度表达</strong></td><td>表情是否超越粗颗粒喜怒哀乐：强度匹配（幅度与情绪强弱相符）、情绪区分（能区分喜悦/得意/嘲讽等相近情绪）、切换自然（表情过渡流畅，不突然跳变）、表情连贯（表情之间是否有明显的拼接感）。</td><td>只有粗颗粒喜怒哀乐，情绪强度失调，近似情绪无法区分，切换生硬</td><td>能呈现常见情绪层次，近似情绪略有区分，切换偶有跳变但可接受</td><td>强度精准匹配语境，能区分喜悦/得意/嘲讽等近似情绪，表情过渡丝滑自然</td></tr>
+<tr><td><strong>唇动维度</strong></td><td><strong>口型匹配度</strong></td><td>唇形与语音内容匹配度、开合节奏自然度、与表情协同性、音画同步一致性、是否存在“嘴在说、脸不动”或“脸很激动、嘴型不对”的割裂感。</td><td>明显不同步</td><td>大体同步</td><td>高度同步自然</td></tr>
+<tr><td><strong>通用画面维度</strong></td><td><strong>画面质量</strong></td><td>是否有伪影、局部撕裂、光影错乱、边缘异常等视觉瑕疵；是否有明显的面部拼接感。</td><td>严重影响观看</td><td>基本可看，偶有小问题</td><td>画面稳定自然，几乎无瑕疵</td></tr>
+</tbody>
+</table>
+<h2>五、调研和评测中总结出的经验</h2>
+<h3>5.1 先确定我们关心的能力，再选择竞品</h3>
+<p>评测维度应该来自我们对理想产品的定义，不能完全跟着竞品的宣传内容走。否则每研究一家产品都会更换一套标准，不同产品之间无法横向比较。</p>
+<h3>5.2 官方宣传和实际效果需要分开记录</h3>
+<p>很多产品在官网上写着支持表情、动作或主动倾听，但实际体验时可能只有很轻微的变化，或者只有更高版本才支持。因此，调研表里要分别记录「官方宣传能力」和「实际体验结果」。</p>
+<h3>5.3 需要说明具体测试版本和形象</h3>
+<p>同一个产品中，不同版本、不同形象的效果可能差异很大。Vidu 的预设形象效果较好，但用单张图片创建的形象没有正常唇动、眨眼和动作。如果不写清楚测试对象，很容易把某个预设形象的效果当成整个产品的通用能力。</p>
+<h3>5.4 能力缺失和效果不合格是两类问题</h3>
+<p>没有某项能力，说明产品需求或技术链路存在缺口；已经有能力但效果不好，则属于模型或工程优化问题。这两种问题需要分别记录，后续对应的解决方式也不同。</p>
+<h3>5.5 具体问题比单一分数更有价值</h3>
+<p>分数用于比较整体水平，具体问题才真正帮助后续优化。例如「鼓掌做成双手合十」「托腮做成摸脸」「点头幅度太小」「打断后仍继续做口型」「表情在开口约 3 秒后才出现」，都可以直接转化为下一轮模型或工程需求。</p>
+<h3>5.6 共同做不到的能力值得重点关注</h3>
+<p>如果多家竞品都没有做好某项能力，这项能力可能是行业难点，也可能成为我们的差异化机会。现有测试中，规律眨眼、视线自然移动、头部自然微动和主动发起对话，都是多家产品共同存在的问题。</p>
+<h3>5.7 最终结论需要能够指导下一步工作</h3>
+<p>每次评测结束后，除了给出排名和分数，还应整理一张优化建议表，至少写清楚问题、当前表现、目标效果、优先级和建议行动。这样竞品评测才能真正进入产品迭代，而不是停留在资料汇总。</p>
+<h2>六、调研体系的可复用资产</h2>
+<p>整套竞品调研最终沉淀为四类互相支撑的资产，任何一类缺失都会让结论无法落地：</p>
+<h4>产品清单、应用场景与技术方向</h4>
+<ul>
+<li><strong>竞品台账</strong>：重点竞品的可测性、功能、入口与规格初探，以及应用场景调研，用来判断哪些场景真正值得投入全画幅方案；</li>
+<li><strong>技术路线调研</strong>：世界模型方向的能力、原理，及其与实时数字人链路的结合可能性；</li>
+<li><strong>单产品深度档案</strong>：针对重点产品的能力梳理与官方口径收集，含与对方的直接沟通记录；</li>
+<li><strong>能力对比报告</strong>：重点产品之间的逐项能力对比与独有能力总结。</li>
+</ul>
+<h4>横向评测与专项对比</h4>
+<ul>
+<li><strong>表情专项横评</strong>：表情可用率基线及逐项打分与 GSB；</li>
+<li><strong>能力逐项对比</strong>：上百项能力的逐项打分与 GSB，用于定位具体差距而非只看总分；</li>
+<li><strong>时延基线</strong>：多轮对话的逐轮时延对比，以及不同产品形态（App 视频通话、连线）下的时延表现。</li>
+</ul>
+<h4>评测标准与测试集</h4>
+<ul>
+<li><strong>整体量表</strong>：五维十七子维度的产品级评测标准；</li>
+<li><strong>通用测试集</strong>：按视觉、声音、内容、互动、系统五组组织，覆盖多形态与多版本；</li>
+<li><strong>专项测试集</strong>：全画幅版本的测试用例与观察项，补充构图、全身协同、位移与转身等专属维度。</li>
+</ul>
+<h4>持续监控</h4>
+<ul>
+<li><strong>竞品监控周报机制</strong>：固定节奏跟踪新品、版本、接口与学术进展，只收录有明确时间和可靠来源的信息。</li>
+</ul>
+<h3>6.2 这套体系的关键设计</h3>
+<p>回头看，这套方法真正起作用的不是某一份具体文档，而是三个结构性设计：</p>
+<ol>
+<li><strong>台账与横评分离</strong>：台账负责广度覆盖（不遗漏任何值得关注的对象），横评负责深度判断（只用统一标准打分）。把两者混在一张表里，结果就是有的竞品记得很细、有的只有一句话，而两者的结论无法互相印证。</li>
+<li><strong>量表先于竞品</strong>：评测维度必须来自我们对理想产品的定义，而不是跟着竞品的宣传走。否则每研究一家产品都会换一套标准，历史结论全部作废。</li>
+<li><strong>结论必须能落到需求</strong>：每份评测的终点不是排名，而是一张「问题 — 当前表现 — 目标效果 — 优先级 — 建议动作」的表。只有能直接转成下一轮产品或模型需求，调研才算完成。</li>
+</ol>
+
+
+<div class="doc-footer"><span>AI Product Portfolio · 方法论与 SOP 沉淀</span><span>本文档为方法论摘录，已移除全部内部文档名、项目代号与未公开数据</span></div>
+</div>
+</body>
+</html>

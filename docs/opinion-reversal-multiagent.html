@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>基于因果推断的多智能体协同舆论反转检测系统：架构设计与产品决策 · AI 产品方法论沉淀</title>
+<style>
+  :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --sub:#475569; --line:#e2e8f0; --brand:#2563eb; --brand-soft:#eff6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+  .topbar { position:sticky; top:0; z-index:20; background:#0f172a; color:#e2e8f0; padding:10px 22px; display:flex; justify-content:space-between; align-items:center; font-size:13px; }
+  .topbar a { color:#60a5fa; text-decoration:none; font-weight:600; }
+  .topbar .badge { background:rgba(96,165,250,0.15); color:#93c5fd; border:1px solid rgba(96,165,250,0.3); border-radius:999px; padding:2px 10px; font-size:12px; }
+  .container { max-width:860px; margin:32px auto 80px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:42px 48px; box-shadow:0 4px 20px rgba(15,23,42,0.04); }
+  @media (max-width:720px) { .container { margin:12px; padding:24px 20px; } }
+  h1 { font-size:26px; margin:0 0 10px; line-height:1.35; color:#0f172a; }
+  .meta { color:var(--sub); font-size:13px; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:24px; display:flex; gap:16px; flex-wrap:wrap; }
+  h2 { font-size:19px; margin:32px 0 12px; padding-bottom:8px; border-bottom:2px solid #e2e8f0; color:#0f172a; }
+  h3 { font-size:16px; margin:22px 0 8px; color:#1e293b; }
+  p, li { color:#1e293b; }
+  ul, ol { padding-left:1.5em; margin:8px 0; }
+  li { margin:5px 0; }
+  table { border-collapse:collapse; width:100%; margin:16px 0; font-size:13.5px; }
+  th, td { border:1px solid #cbd5e1; padding:8px 11px; text-align:left; vertical-align:top; }
+  th { background:#f1f5f9; font-weight:600; color:#0f172a; }
+  tr:nth-child(even) td { background:#f8fafc; }
+  code { background:#f1f5f9; color:#0f172a; padding:2px 6px; border-radius:5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; }
+  pre { background:#0f172a; color:#e2e8f0; padding:16px 18px; border-radius:10px; overflow-x:auto; font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  pre code { background:transparent; color:inherit; padding:0; }
+  .ref-tag { display:inline-block; background:var(--brand-soft); color:var(--brand); border:1px solid #bfdbfe; border-radius:5px; padding:0 6px; font-size:12.5px; font-weight:500; margin:0 2px; }
+  .callout { background:#f8fafc; border-left:4px solid var(--brand); padding:12px 16px; border-radius:0 8px 8px 0; margin:16px 0; font-size:14px; color:#334155; }
+  figure { margin:20px 0; }
+  figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  figcaption { color:var(--sub); font-size:12.5px; margin-top:8px; line-height:1.7; }
+  .stat-row { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0; }
+  .stat { flex:1 1 150px; border:1px solid var(--line); border-radius:10px; padding:14px 16px; background:#fff; }
+  .stat .num { font-size:24px; font-weight:700; color:#0f172a; letter-spacing:-0.02em; line-height:1.2; }
+  .stat .lbl { font-size:12.5px; color:var(--sub); margin-top:4px; }
+  .doc-footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); color:#64748b; font-size:12.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div><a href="../index.html">← 返回作品集首页</a></div>
+  <div class="badge">个人项目 · 多智能体系统设计</div>
+</div>
+<div class="container">
+
+<h1>基于因果推断的多智能体协同舆论反转检测系统：架构设计与产品决策</h1>
+<div class="meta"><span>文档类型：系统架构设计方法论</span><span>所属板块：个人项目</span><span>说明：已移除全部内部文档名、项目代号与未公开数据，仅保留可复用的架构设计与产品决策逻辑</span></div>
+
+<p>这是一个独立完成的<b>多智能体系统设计</b>项目：在社交媒体舆论监测中，如何用「因果推断 + 多智能体协同」定位舆论反转点。系统设计的重点不在于调模型，而在于<b>如何用工程约束把 LLM 的幻觉关进笼子里</b>——把统计判定交给确定性代码，把自由推理关进回合制调度，并在末端加一道强制质量审查。</p>
+
+<h2>一、项目背景与问题定义</h2>
+<p>在社交媒体舆论监测中，舆论反转点是关键信号：一次话题从正向转向负向，往往比声量本身更能预示风险。但现有方法要么依赖情感分析导致噪声过多，要么使用单一 LLM 直接推理，容易出现幻觉。</p>
+<h3>三个痛点</h3>
+<ul>
+<li><strong>痛点一 · 噪声问题</strong>：情感分析方法难以区分短期情绪波动与真实舆论反转，引入过多噪声。</li>
+<li><strong>痛点二 · 幻觉问题</strong>：单一大语言模型直接推理，幻觉严重。</li>
+<li><strong>痛点三 · 缺少审查</strong>：缺乏质量审查环节，错误结果直接输出。</li>
+</ul>
+
+<h2>二、产品目标与成功标准</h2>
+<p>目标不写成「提升准确率」这类无法验收的表述，而是每个目标配一条可判定的衡量方式：</p>
+<table>
+  <tr><th>目标</th><th>衡量方式</th></tr>
+  <tr><td>检测反转点位置与置信度</td><td>与人工标注对比一致率</td></tr>
+  <tr><td>系统运行可控不混乱</td><td>回合制调度 + 全员 PASS 终止</td></tr>
+  <tr><td>关键指标无幻觉</td><td>统计部分使用确定性代码</td></tr>
+  <tr><td>结果可审查</td><td>完整对话日志 + 黑板状态快照</td></tr>
+</table>
+<div class="callout">
+  这里的设计取向很明确：<b>凡是能用确定性代码算准的，绝不交给 LLM 算</b>。LLM 只负责它擅长的因果推理与语义判断，所有统计与判定环节走代码。这条原则贯穿了整个架构。
+</div>
+
+<h2>三、系统架构概览</h2>
+<figure>
+  <img src="../assets/img/opinion-reversal-architecture.jpg" alt="多智能体舆论反转检测系统架构图：工具层、智能体层、共享介质层三层结构与六条设计决策标注" loading="lazy">
+  <figcaption>三层结构：工具层（load_text / get_external_event / scan_reversals）提供确定性能力；智能体层由 DataAgent、HypothesisAgent、DagDiscoveryAgent、StatAgent、CriticAgent、ReportAgent 组成，由 coordinator 以 <code>max_rounds=20</code> 回合制调度；共享介质层以「群聊式上下文 + 黑板」承载对话日志与关键状态。图中编号 1–6 为下文的六条核心设计决策。</figcaption>
+</figure>
+
+<h3>数据流</h3>
+<ul>
+<li><strong>DataAgent</strong>（数据加载 &amp; 变量编码）→ 调用 <code>load_text</code>，把原始语料编码成可分析变量，同时用 <code>get_external_event</code> 补齐外部事件背景。</li>
+<li><strong>HypothesisAgent</strong>（事件时间线构建）与 <strong>DagDiscoveryAgent</strong>（因果 DAG 发现）并行工作，分别给出「时间上发生了什么」与「变量之间存在什么因果结构」。</li>
+<li><strong>StatAgent</strong>（反转扫描）调用 <code>scan_reversals</code>，在 DAG 约束下扫描反转点候选，产出位置与置信度。</li>
+<li><strong>CriticAgent</strong>（质量审查）对结果做末端质疑；不通过则沿<b>反馈回路</b>回退给 StatAgent 重新扫描，最多 2 次。</li>
+<li><strong>ReportAgent</strong>（报告生成）最终落盘；终止条件为 <code>report_written = True</code> + 全员一轮 PASS + <code>ROUNDS = 20</code>。</li>
+</ul>
+
+<h2>四、核心产品设计决策</h2>
+<p>六条决策共同构成了系统的稳定性来源。每一条都不是「技术上更先进」，而是<b>针对某个具体失败模式</b>的对策。</p>
+<table>
+  <tr><th>决策</th><th>决策原因</th><th>防止</th></tr>
+  <tr><td>回合制调度（<code>max_rounds=20</code>）</td><td>避免多 Agent 自由发言导致流程混乱</td><td>对话漂移、逻辑断裂、无终止</td></tr>
+  <tr><td>统计用确定性代码，不用 LLM</td><td>消除反转扫描环节的幻觉风险</td><td>可能输出不存在的反转点</td></tr>
+  <tr><td>末端设计质量审查 Agent</td><td>输出前强制最后一次质疑，提升可靠性</td><td>错误结果直接流出，无纠错</td></tr>
+  <tr><td>对话日志作为 LLM 上下文</td><td>降低 Agent 间耦合，Agent 不直接通信</td><td>强依赖顺序，难以调试和替换</td></tr>
+  <tr><td>黑板存储关键状态</td><td>保证状态一致性，便于回溯</td><td>状态分散，故障难定位</td></tr>
+  <tr><td>终止条件（<code>report_written</code> + 全员 PASS + 20 轮）</td><td>保证系统必然结束且结果已审查</td><td>无限循环或匆忙输出</td></tr>
+</table>
+
+<h3>为什么这六条是相互咬合的</h3>
+<ul>
+<li><strong>回合制调度 + 明确终止条件</strong>是一组：前者限制「一轮内发生什么」，后者保证「一定会停」。只做前者仍可能死循环，只做后者则会匆忙输出未审查的结果。</li>
+<li><strong>确定性代码</strong>与 <strong>CriticAgent</strong> 是一组：代码保证统计口径不漂移，Critic 保证语义判断不越界。前者管数字准，后者管结论合理。</li>
+<li><strong>对话日志</strong>与 <strong>黑板</strong> 是一组：日志是「发生了什么」的时序记录，黑板是「当前状态是什么」的结构化快照。前者用于可复盘，后者用于一致性。</li>
+</ul>
+
+<h2>五、项目结果</h2>
+<div class="stat-row">
+  <div class="stat"><div class="num">0.8</div><div class="lbl">反转点检测 F1-score（以人工标注反转点为基准）</div></div>
+  <div class="stat"><div class="num">+12%</div><div class="lbl">相比单一 LLM 直接分类的提升</div></div>
+  <div class="stat"><div class="num">0</div><div class="lbl">运行中出现的死循环或 Agent 混乱次数</div></div>
+</div>
+<ul>
+<li>成功在 2017 年 Harvey 等飓风的 Tweets 数据集上检测出反转点，<b>F1-score 达 0.8</b>（以人工标注的反转点作为基准），相比单一 LLM 直接分类<b>提升 12%</b>。</li>
+<li>系统运行稳定，<b>从未出现死循环或 Agent 混乱</b>——这正是回合制调度 + 明确终止条件 + 末端审查三条设计共同保证的结果。</li>
+</ul>
+
+<div class="callout">
+  这个项目与实习期的评测体系工作共享同一套方法论底色：<b>把主观问题拆成可判定的判定标准，再用确定性代码兜住能代码化的部分，把 LLM 留给真正需要语义推理的部分</b>。区别在于实习期做的是「评测别人的模型」，这个项目做的是「自己设计一个系统」。
+</div>
+
+<div class="doc-footer">
+  <span>项目文档基于个人项目介绍文档整理</span>
+  <span><a href="../projects.html">← 返回个人项目</a></span>
+</div>
+
+</div>
+</body>
+</html>

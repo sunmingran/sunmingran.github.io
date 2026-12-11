@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交互 Demo | 孙明然 · AI 产品经理作品集</title>
+<meta name="description" content="Vibe Coding 自建的多模态评测工具与产品原型：盲评打分台、GSB 看板、时延测量仪与策略验证平台。">
+<meta name="author" content="孙明然">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230f1013'/><text x='16' y='22' font-family='Georgia,serif' font-size='19' fill='%23ffffff' text-anchor='middle'>S</text></svg>">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-brand" href="index.html"><span class="brand-dot"></span>孙明然 · AI PM Portfolio</a>
+    <nav class="site-nav" aria-label="主导航">
+        <a href="index.html">总览</a>
+        <a href="experience.html">实习经历</a>
+        <a href="projects.html">个人项目</a>
+        <a href="demos.html" aria-current="page">交互 Demo</a>
+        <a href="docs.html">方法论文档</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深浅主题">深色</button>
+  </div>
+</header>
+<main id="main">
+<nav class="breadcrumb"><a href="index.html">总览</a> <span class="sep">/</span> <span>交互 Demo</span></nav>
+<div class="page-head">
+<div class="kicker">Interactive Vibe Coding Showcase</div>
+<h1>交互 Demo</h1>
+<p class="lede">无需依赖研发排期，独立通过 Vibe Coding 构建的单文件离线工具链。涵盖多模态分段盲评打分台、统计看板、纯前端语音时延测量与策略验证原型。所有真实人像与内部数据均已做合规脱敏。</p>
+</div>
+<section><div class="card-grid">
+<div class="card"><div><div class="card-top"><span class="pill live">核心交互 Demo · Canvas 帧同步</span><span class="card-meta">模块 04 评测工具</span></div><h3>双视频对比 · 表情动作分段盲评系统</h3><p>为外包与团队评测设计的单文件离线打分网页。将真人视频脱敏替换为 Canvas 30fps 动态示意播放器，完整保留卡帧播放与结构化归因交互。</p><ul class="feature-list"><li>支持点击「只看本段」自动跳转起止秒数并在段尾精准自停</li><li>表情/动作独立 0/1/2 打分，非满分强制勾选二级指标与问题标签</li><li>localStorage 防丢分缓存，支持一键导出 JSON / CSV / 带标注 HTML</li></ul></div><div class="card-actions"><a class="btn sm primary" href="demos/dual-video-eval.html">在线交互体验</a><a class="btn sm" href="demos/eval-summary-5rater.html">配套 5 人汇总看板 →</a></div></div>
+<div class="card"><div><div class="card-top"><span class="pill report">数据可视化看板 · GSB 汇总</span><span class="card-meta">模块 04 结论页</span></div><h3>多人盲评自动去噪与 GSB 结论看板（双案例）</h3><p>回收多人标注文件后自动生成的结论看板：自动统计准确率/可用率/优质率、双视频 GSB 胜率，并支持剔除低标注量敷衍样本还原真实模型排序。</p><ul class="feature-list"><li>双视频 68 段 × 5 人均值与问题并集统计、逐标签可达率拆解</li><li>四模型盲评案例：展示剔除敷衍样本（标注&lt;20条）前后的排序反转</li></ul></div><div class="card-actions"><a class="btn sm primary" href="demos/eval-summary-5rater.html">打开双视频 5 人结论页</a><a class="btn sm" href="demos/blind-eval-4model.html">打开四模型盲评报告</a></div></div>
+<div class="card"><div><div class="card-top"><span class="pill live">纯前端音频算法 · 免上传可测</span><span class="card-meta">模块 01 竞品实测</span></div><h3>实时交互数字人 · 端到端响应时延测量仪</h3><p>竞品横评专用工具：拖入多段对话录屏，纯浏览器本地完成语音活动检测（VAD）、声学特征说话人聚类，自动识别 AI 音色并算出每轮「真人停口 → AI 开口」毫秒级时延。</p><ul class="feature-list"><li>内置「一键加载合成 3 轮对话音频」按钮，零文件即可现场实测</li><li>支持静音门限、最短语音、灵敏度参数实时重算与逐轮明细 CSV 导出</li></ul></div><div class="card-actions"><a class="btn sm primary" href="demos/latency-meter.html">在线实测时延工具</a></div></div>
+<div class="card"><div><div class="card-top"><span class="pill proto">高保真产品原型 · Strategy Lab</span><span class="card-meta">模块 02 策略验证</span></div><h3>策略层离线验证平台（Strategy Lab）</h3><p>针对「文本模型随机性与渲染策略耦合导致线上问题难复现」痛点设计的高保真可交互原型：固定带时间戳的标签流输入，绕过上游模型独立验证防抖、最短保持与动作优先级竞争。</p><ul class="feature-list"><li>内置表情高频抖动、动作优先级抢占等一键测试预设场景</li><li>多轨时间轴可视化对比「原始输入流 vs 策略裁决输出流」</li></ul></div><div class="card-actions"><a class="btn sm primary" href="demos/strategy-lab.html">打开交互原型</a></div></div>
+<div class="card"><div><div class="card-top"><span class="pill report">LLM 评测报告 · 300 条泛化集</span><span class="card-meta">模块 05 文本准出</span></div><h3>角色对话回复（Reply）双层评测准出报告</h3><p>由自建 digital-actor-eval Skill 产出的 300 条泛化单轮评测报告：前置核心问题分类与具体 Badcase 原文对照，区分硬性格式违规与整体语感生硬问题。</p><ul class="feature-list"><li>覆盖格式书写、讲解回答、台词演绎、身份边界防护与真人语感五维判定</li><li>支持按问题类型、合格状态与关键词全文检索逐条明细</li></ul></div><div class="card-actions"><a class="btn sm primary" href="demos/reply-eval-report.html">打开 300 条评测报告</a></div></div>
+</div></section>
+<p class="note">全部工具均为单文件纯前端实现，数据仅在本地浏览器处理、不上传服务器，可直接下载源码二次开发。</p>
+<nav class="pager"><a href="projects.html">← 个人项目</a><a href="docs.html">方法论文档 →</a></nav>
+</main>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <span>© 2026 孙明然</span>
+    <span>静态站点 · 零依赖 · 托管于 GitHub Pages</span>
+  </div>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

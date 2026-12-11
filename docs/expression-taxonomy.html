@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数字人表情标签体系演进、微表情映射与全画幅动作库定义 · AI 产品方法论沉淀</title>
+<style>
+  :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --sub:#475569; --line:#e2e8f0; --brand:#2563eb; --brand-soft:#eff6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+  .topbar { position:sticky; top:0; z-index:20; background:#0f172a; color:#e2e8f0; padding:10px 22px; display:flex; justify-content:space-between; align-items:center; font-size:13px; }
+  .topbar a { color:#60a5fa; text-decoration:none; font-weight:600; }
+  .topbar .badge { background:rgba(96,165,250,0.15); color:#93c5fd; border:1px solid rgba(96,165,250,0.3); border-radius:999px; padding:2px 10px; font-size:12px; }
+  .container { max-width:860px; margin:32px auto 80px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:42px 48px; box-shadow:0 4px 20px rgba(15,23,42,0.04); }
+  @media (max-width:720px) { .container { margin:12px; padding:24px 20px; } }
+  h1 { font-size:26px; margin:0 0 10px; line-height:1.35; color:#0f172a; }
+  .meta { color:var(--sub); font-size:13px; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:24px; display:flex; gap:16px; flex-wrap:wrap; }
+  h2 { font-size:19px; margin:32px 0 12px; padding-bottom:8px; border-bottom:2px solid #e2e8f0; color:#0f172a; }
+  h3 { font-size:16px; margin:22px 0 8px; color:#1e293b; }
+  p, li { color:#1e293b; }
+  ul, ol { padding-left:1.5em; margin:8px 0; }
+  li { margin:5px 0; }
+  table { border-collapse:collapse; width:100%; margin:16px 0; font-size:13.5px; }
+  th, td { border:1px solid #cbd5e1; padding:8px 11px; text-align:left; vertical-align:top; }
+  th { background:#f1f5f9; font-weight:600; color:#0f172a; }
+  tr:nth-child(even) td { background:#f8fafc; }
+  code { background:#f1f5f9; color:#0f172a; padding:2px 6px; border-radius:5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; }
+  pre { background:#0f172a; color:#e2e8f0; padding:16px 18px; border-radius:10px; overflow-x:auto; font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  pre code { background:transparent; color:inherit; padding:0; }
+  .ref-tag { display:inline-block; background:var(--brand-soft); color:var(--brand); border:1px solid #bfdbfe; border-radius:5px; padding:0 6px; font-size:12.5px; font-weight:500; margin:0 2px; }
+  .callout { background:#f8fafc; border-left:4px solid var(--brand); padding:12px 16px; border-radius:0 8px 8px 0; margin:16px 0; font-size:14px; color:#334155; }
+  .doc-footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line); color:#64748b; font-size:12.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div><a href="../index.html">← 返回作品集首页</a></div>
+  <div class="badge">模块 02 · 产品方案演进落地</div>
+</div>
+<div class="container">
+
+<h1>数字人表情标签体系演进、微表情映射与全画幅动作库定义</h1>
+<div class="meta"><span>文档类型：标签体系设计方法论</span><span>所属模块：模块 02 · 产品方案演进落地</span><span>说明：已移除全部内部文档名、项目代号与未公开数据，仅保留可复用的标签设计与演进方法</span></div>
+
+<p>表情标签的迭代过程：从最初 14 个粗颗粒表情标签，到 17 个粗颗粒表情标签、再拆分到微表情维度；全画幅阶段又补充了动作 list。</p>
+<h2>一、起点：14 个理想态表情</h2>
+<p>最初只有 14 个理想态表情，对应不同的emoji，例如微笑_露齿笑、大笑等。这份表情与动作的映射关系是后面所有工作的基线。</p>
+<h2>二、用真实数据确定表情范围：完整人类表情标签体系</h2>
+<p>我们将完整的人类表情归纳为 50 个标签，按正向 10 个、负向 27 个、中性 13 个组织，每个标签给出所属小类和包含的近似含义。例如「微笑_露齿笑」覆盖开心、友善、温暖、一般喜悦；「无奈_惋惜_无语」覆盖没办法、替人叹息、无可奈何。这样既补全了覆盖范围，也把大量同义说法归并到同一个标签下。</p>
+<p>这一步的产物是一份带归并关系的完整人类表情标签体系 —— 后续所有实时表情标签都必须能在这套体系里找到对应位置。</p>
+<h2>三、新增到 17 个理想态表情</h2>
+<p>从人类表情标签体系中选出额外的3个高优先级表情作为新增表情，逐个定义理想态。最后形成的17 个表情为：微笑、认同肯定、大笑、得意、忧虑、思考、愤怒、怀疑、焦急、惊讶、强调、失望、讨厌、无奈、严肃、疑惑、专注平静。</p>
+<p>同时定了三档评分：0 分完全不可用，表情与目标无关或做错；1 分基本可用，但存在幅度缺失或维度缺失；2 分为完美理想态。每个表情配理想态视频，并由 22 人投票选出最优版本。</p>
+<p>每个表情都产出了一份理想态描述，明确它在视觉上「应该长什么样」—— 这是后续训练素材筛选和效果评测的共同参照。</p>
+<p>这一步解决的是「目标长什么样」，为后续训练素材筛选和效果评测提供参照。</p>
+<h2>四、从 17 个收敛到 15 个实时标签</h2>
+<p>由于有些表情标签难以区分，标签合并为 15 个。</p>
+<p>15 个实时标签为：微笑_露齿笑、大笑、疑惑_困惑_质疑、无奈_惋惜_无语、忧虑、思考、气愤、严肃_坚定_决心、认同肯定_羡慕欣赏_赞叹、讨厌_厌恶_嫌弃_不屑鄙夷、焦急、失望_难过_委屈_哭泣、强调、得意、专注平静。</p>
+<h2>五、从情绪标签到微表情体系</h2>
+<p>复用既有的微表情标签体系，把每个实时标签拆成以下维度：情绪程度、情绪状态、眼神、眼睛、眉毛、鼻子、脸部、嘴巴。</p>
+<p>先完成 17 个标签的映射，表里列了 v1—v5 五个版本，逐步删掉不稳定或不可执行的项，保留模型能稳定生成的动作。随着标签收敛，又产出 15 个标签的版本，并补充了自然语言描述版本，便于直接放进 prompt 或 caption。</p>
+<p>这一阶段的产物是两条配套链路：一条是 17 个实时标签到微表情体系的逐项映射，另一条是 15 个实时标签到微表情体系的自然语言描述版本 —— 后者是为了让协议输出可以直接进 prompt，不需要再经一次人工翻译。</p>
+<p>在大型活动的高强度实时场景中，表情 caption 不再拘泥于固定表情分类，而是允许自由组合，但仍然以 caption 决策依据和评估标准作为兜底判定规则 —— 自由度和可控性之间的平衡，靠这套兜底机制来守。</p>
+<h2>六、全画幅阶段：动作 list 与景别适配</h2>
+<p>开始做全画幅后，只定义表情不够，动作也需要同样的「清单 + 优先级 + 可执行描述」。</p>
+<p>过程分三步：</p>
+<ol>
+<li>先调研 Vidu、虎牙的动作能力，形成基础动作 list；</li>
+<li>补完善版，按触发方式分三类：A 类说话与倾听的自发伴随动作、B 类空闲待机的自然律动、C 类用户指令的主动交互动作；每类再分 P0 首期高优、P1 迭代高优、P2 中长期补充；</li>
+<li>每个动作给出应用场景、动作文本描述、示例图和参考视频，再做景别适配清单，明确不同景别下哪些动作可做、幅度怎么控制。</li>
+</ol>
+<p>产物是三类资产：一份基于竞品能力调研的基础动作清单、一份按触发方式与优先级完善的动作库、以及一份明确不同景别下动作可做范围与幅度控制的景别适配清单。</p>
+<h3>6.1 这套体系演进背后的判断</h3>
+<p>回看整条演进链路，有三个判断起了决定性作用：</p>
+<ol>
+<li><strong>标签数量不是越多越好</strong>：17 个理想态表情最终收敛到 15 个实时标签，收敛的原因是有些标签之间的视觉差异小到模型无法稳定区分 —— 不能稳定区分的标签，对模型而言等于噪声，只会稀释训练信号。</li>
+<li><strong>先定义理想态，再定义实时态</strong>：理想态解决「目标长什么样」，实时态解决「模型能做成什么样」。顺序反了就会变成用模型的当前上限去定义目标，标准会不断退化。</li>
+<li><strong>动作必须和景别绑定</strong>：全画幅阶段才发现，同一个「转身」动作在中景和全景下的可执行性完全不同。动作库和景别适配清单必须同时建立，否则会出现清单上有的动作在具体画面里做不出来的情况。</li>
+</ol>
+
+
+<div class="doc-footer"><span>AI Product Portfolio · 方法论与 SOP 沉淀</span><span>本文档为方法论摘录，已移除全部内部文档名、项目代号与未公开数据</span></div>
+</div>
+</body>
+</html>
